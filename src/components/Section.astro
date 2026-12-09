@@ -1,0 +1,15 @@
+---
+// One chapter: a station on the rail, a heading, then whatever the page puts in the slot.
+type Colour = 'ink' | 'red' | 'amber' | 'blue' | 'green';
+interface Props {
+  id: string;
+  title: string;
+  colour?: Colour;
+}
+const { id, title, colour = 'ink' } = Astro.props;
+---
+
+<section class="stop" id={id} style={`--c:var(--${colour})`}>
+  <h2><span class="stn"></span>{title}</h2>
+  <slot />
+</section>

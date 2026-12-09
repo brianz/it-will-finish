@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <slot />
+    <script>
+      // One delegated handler for every Copy button, including the ones Svelte islands render.
+      // innerText keeps line breaks for the annotated code, whose lines are block spans.
+      document.addEventListener('click', async (event) => {
+        const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-copy]');
+        if (!button) return;
+        const code = button.closest('.cw')?.querySelector<HTMLElement>('code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code.innerText);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select and copy';
+        }
+        setTimeout(() => (button.textContent = 'Copy'), 1500);
+      });
+    </script>
+  </body>
+</html>

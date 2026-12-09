@@ -1,0 +1,358 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import FitCheck from '../components/islands/FitCheck.svelte';
+import CrashDemo from '../components/islands/CrashDemo.svelte';
+import SortGame from '../components/islands/SortGame.svelte';
+import RetrySim from '../components/islands/RetrySim.svelte';
+import TimerDemo from '../components/islands/TimerDemo.svelte';
+import SignalSequence from '../components/islands/SignalSequence.svelte';
+import ApprovalFork from '../components/islands/ApprovalFork.svelte';
+import UpdatesPlayground from '../components/islands/UpdatesPlayground.svelte';
+import SagaDemo from '../components/islands/SagaDemo.svelte';
+import * as S from '../data/snippets';
+import { annotatedWorkflow, cheatSheet } from '../data/route';
+
+const description =
+  'An interactive guide to Temporal. A decision-tree fit check sorts a job into a Workflow, a Standalone Activity or neither, then live demos show a worker crash and replay, retries, durable timers, signals, approvals, updates, compensation, Schedules and Nexus.';
+const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
+---
+
+<Base title="It Will Finish" description={description}>
+  <Nav />
+  <Hero />
+
+  <Section id="fit" title="Is it Temporal-shaped?">
+    <p class="lede">
+      Three questions sort a job into a Workflow, a Standalone Activity, or “you probably don’t need Temporal”. Then the hallmarks confirm it,
+      and the anti-patterns keep you out of trouble. Answer for one job you have in mind, or load an example.
+    </p>
+    <FitCheck client:load />
+  </Section>
+
+  <Section id="durable" title="Durable execution, in one crash">
+    <p class="lede">
+      Sam orders a $1,200 bike, and four things have to happen. Below, the same job runs two ways: as a plain background job, and as a Temporal
+      workflow. Crash the worker whenever you like.
+    </p>
+    <p class="small">Sam and the order are made up. Times are sped up.</p>
+    <CrashDemo client:visible />
+    <div class="two explain">
+      <div>
+        <h3>What just happened</h3>
+        <p>
+          The plain job keeps its progress in memory. When the process dies, the record of which steps finished dies with it. Depending on how
+          it’s wired, it either reruns from the top (Sam pays twice) or never reruns at all (the order sits half-done and nobody knows).
+        </p>
+        <p>
+          The Temporal workflow writes each step’s result to its Event History. When a worker dies, another worker runs the same workflow code
+          from the top, but finished activities aren’t called again: their results come straight from history. That’s <strong>replay</strong>.
+          The code reaches the step that never finished and carries on.
+        </p>
+        <p>
+          Replay is also why workflow code has to be deterministic. The second time through, it must make the same decisions it made the first
+          time. Anything that could come out differently, like a network call, the clock or a random number, goes in an activity or uses the
+          SDK’s safe version.
+        </p>
+      </div>
+      <CodeBlock code={S.durableWorkflow} label="The Temporal version, in Python" />
+    </div>
+  </Section>
+
+  <Section id="activities" title="Activities: anything that touches the world" colour="red">
+    <p class="lede">
+      Workflow code decides what happens next. Activities do the things that can fail or come out differently each time: network calls,
+      databases, files, emails, LLMs. Temporal records each activity’s result, retries it when it fails, and on replay hands back the recorded
+      result instead of calling it again.
+    </p>
+    <div class="two">
+      <div>
+        <h3>Workflow code or activity?</h3>
+        <p>Sort each line from Sam’s order. The first one is done for you.</p>
+        <SortGame client:visible />
+      </div>
+      <div>
+        <h3>Retries you don’t write</h3>
+        <p>
+          Activities retry by default: after 1 second, then 2, 4, 8 and so on, up to 100 seconds between attempts, with no cap on attempts unless
+          you set one. Your workflow code just sees the final result.
+        </p>
+        <div class="panel">
+          <RetrySim client:visible />
+          <CodeBlock code={S.retryPolicy} label="Tune it per activity" />
+        </div>
+        <p class="note">
+          One catch: activities run <strong>at least once</strong>. If a worker dies after the card is charged but before the result is recorded,
+          the charge runs again. Give side effects an idempotency key, such as the workflow ID, and the payment provider ignores the repeat.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="standalone" title="Standalone Activities: a durable job, not a process" colour="red">
+    <p class="lede">
+      Some work is one thing from the business’s point of view: send this email, run this inference, render this report, process this file.
+      There’s no middle to remember, but it mustn’t be silently dropped. A Standalone Activity runs one activity straight from a client, with
+      retries, timeouts, deduplication by ID and visibility, and no Workflow around it.
+    </p>
+    <p class="small">Standalone Activities are in Public Preview.</p>
+    <div class="two">
+      <div>
+        <h3>The job queue you don’t have to build</h3>
+        <div class="scroll">
+          <table class="vs stack">
+            <thead><tr><th>What you’d build around a queue</th><th>What a Standalone Activity gives you</th></tr></thead>
+            <tbody>
+              <tr><td data-l="Build">Celery, Sidekiq, BullMQ or SQS workers</td><td data-l="Built in">A task queue and the workers you already run</td></tr>
+              <tr><td data-l="Build">Retry tables and backoff code</td><td data-l="Built in">A retry policy with exponential backoff</td></tr>
+              <tr><td data-l="Build">Your own dedupe logic</td><td data-l="Built in">A business Activity ID, with conflict policies for repeat starts</td></tr>
+              <tr><td data-l="Build">A status table and an “is it done?” endpoint</td><td data-l="Built in">A handle by ID: result, describe, cancel, terminate</td></tr>
+              <tr><td data-l="Build">A sweeper for stuck jobs</td><td data-l="Built in">Timeouts, plus heartbeats for long jobs</td></tr>
+              <tr><td data-l="Build">One-off dashboards</td><td data-l="Built in">List and count executions, and the usual activity metrics</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="--c:var(--red)">
+          It’s the same activity code your workflows call; only how you start it changes. Orchestrating several activities? Workflow. Just one?
+          Standalone Activity. Wrapping a single activity in a workflow pays for orchestration you don’t use.
+        </p>
+      </div>
+      <div>
+        <CodeBlock code={S.standaloneActivity} label="Start it from your app, not from a workflow" />
+        <h3 class="gap">When it’s really a Workflow</h3>
+        <div class="nf">
+          <div><b>You’re chaining jobs</b>If your code starts B when A finishes, or polls A to decide what’s next, you’ve hand-written a Workflow.</div>
+          <div><b>It waits in the middle</b>For a person, an event or a timer. That needs a Workflow.</div>
+          <div><b>Redoing it is costly or harmful</b>Split it into Workflow steps so finished work isn’t repeated.</div>
+          <div><b>Failure must undo something</b>Compensation in other systems is modelled in a Workflow.</div>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="timers" title="Timers: sleep for a month, safely" colour="amber">
+    <p class="lede">
+      A durable timer is one line of code. It lives on the Temporal Service, not in your process, so you can deploy, restart or scale your
+      workers to zero while it runs. When it fires, the workflow wakes on whichever worker is around and carries on.
+    </p>
+    <TimerDemo client:visible />
+  </Section>
+
+  <Section id="signals" title="Signals: wait for someone else to call back" colour="blue">
+    <p class="lede">
+      Plenty of work hands off to another system and waits: a courier, a payment provider, an identity check, a long batch job. The workflow
+      waits on a condition; your webhook handler sends a signal when the callback arrives. The signal is written to history, so it isn’t lost,
+      even if it shows up before the workflow starts waiting.
+    </p>
+    <div class="two">
+      <SignalSequence client:visible />
+      <div>
+        <CodeBlock code={S.signalWorkflow} label="Workflow side" />
+        <div class="gap-sm"></div>
+        <CodeBlock code={S.signalWebhook} label="Your webhook handler" />
+        <p class="note" style="--c:var(--blue)">
+          Signals are fire-and-forget: the sender gets no answer back. When it needs one, use an update. If the other system can’t send a
+          signal, an activity can also hand its task token to that system and be completed from outside (asynchronous activity completion).
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="humans" title="Human in the loop: a signal with a deadline" colour="blue">
+    <p class="lede">
+      An approval is just a signal from a person. The twist is that people go on holiday, so the wait gets a timeout. Whichever comes first, the
+      decision or the deadline, picks the path.
+    </p>
+    <div class="two">
+      <ApprovalFork client:visible />
+      <div>
+        <CodeBlock code={S.approval} label="The race between a person and a timer" />
+        <p class="note" style="--c:var(--blue)">
+          The reviewer’s screen sends the signal through your API, just like the courier’s webhook. If that screen needs an answer back, such as
+          “someone already approved this”, make the decision an update instead.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="updates" title="Updates and queries: change it while it runs" colour="green">
+    <p class="lede">
+      A running workflow is a live object you can talk to. Queries read its state. Signals push data in. Updates push a change in and wait for
+      an answer, and a validator can turn a bad change away before it’s ever recorded.
+    </p>
+    <div class="two">
+      <UpdatesPlayground client:visible />
+      <CodeBlock code={S.updatesAndQueries} label="Handlers on the workflow, calls from your app" />
+    </div>
+    <div class="cmp">
+      <h3>Which one do I use?</h3>
+      <table class="stack">
+        <thead><tr><th></th><th>Query</th><th>Signal</th><th>Update</th></tr></thead>
+        <tbody>
+          <tr><th>Changes state</th><td data-l="Query">No</td><td data-l="Signal">Yes</td><td data-l="Update">Yes</td></tr>
+          <tr><th>Caller gets an answer</th><td data-l="Query">Yes</td><td data-l="Signal">No</td><td data-l="Update">Yes</td></tr>
+          <tr><th>Written to history</th><td data-l="Query">No</td><td data-l="Signal">Yes</td><td data-l="Update">Yes, once accepted</td></tr>
+          <tr><th>Can be turned away up front</th><td data-l="Query">Not needed</td><td data-l="Signal">No</td><td data-l="Update">Yes, by a validator</td></tr>
+          <tr><th>Typical use</th><td data-l="Query">Status pages, dashboards</td><td data-l="Signal">Callbacks, approvals, events</td><td data-l="Update">Edits that need confirmation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </Section>
+
+  <Section id="saga" title="Compensation: when failure has to be unwound">
+    <p class="lede">
+      Some failures arrive late. The card is charged and the bike reserved, and then no courier can take it. Retrying won’t help, and the
+      earlier steps have to be undone in other systems. In a workflow that’s ordinary code: register an undo for each step, and run them in
+      reverse when a later step fails for good.
+    </p>
+    <div class="two">
+      <SagaDemo client:visible />
+      <div>
+        <CodeBlock code={S.saga} label="A saga is a try/except around activities" />
+        <p class="note">
+          Compensations are activities too, so they’re retried, recorded and crash-safe. Make them idempotent: refunding a charge that never
+          happened should be a no-op.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="later" title="Schedules and Nexus: when it runs, and who can call it" colour="amber">
+    <p class="lede">
+      Two more tools sit around Workflows and Standalone Activities. Schedules and Start Delay decide when work begins. Nexus decides who can call
+      it, and through what contract.
+    </p>
+    <div class="cards2">
+      <div class="panel">
+        <h3>Schedules and Start Delay</h3>
+        <p>For timed work where missing a run, losing its progress or repeating its effects would matter. Prefer Schedules over the older Cron Job option.</p>
+        <h4>Reach for it when</h4>
+        <ul class="lst" style="--c:var(--amber)">
+          <li><span>Work repeats on a calendar or interval: nightly reconciliation, monthly billing, a partner sync.</span></li>
+          <li><span>Operators need control: pause, update, trigger a run now, or backfill a missed period without a code change.</span></li>
+          <li><span>Late or overlapping runs need a policy: skip, buffer or overlap; a catch-up window; a deliberate time zone; jitter when many jobs start at once.</span></li>
+          <li><span>Work should begin once, later. Start Delay means the caller needn’t stay alive or keep a table of pending starts.</span></li>
+        </ul>
+        <h4>Not when</h4>
+        <ul class="lst no">
+          <li><span>Cron polls for the next step of a process. Model the process as a Workflow and use a durable timer.</span></li>
+          <li><span>You assume a schedule makes side effects safe. Use idempotent activities; disposable work may only need a simpler scheduler.</span></li>
+          <li><span>You want Start Delay on a Schedule or Cron Job. It can’t be combined with either.</span></li>
+        </ul>
+        <CodeBlock code={S.schedule} label="Every night at 2am, and once in eight hours" />
+      </div>
+      <div class="panel">
+        <h3>Nexus</h3>
+        <p>
+          For when callers need a reliable business capability behind a stable service contract. The owner can change the implementation without
+          callers depending on its Workflow types, task queues or namespace.
+        </p>
+        <div class="flow" aria-label="Callers call a Nexus operation, which runs on the owning team's workers">
+          <div><b>Callers</b>Another team’s workflow, a web backend, a script or gateway</div><i></i>
+          <div class="k"><b>Nexus operation</b>SubmitOrder, CalculateQuote: the contract</div><i></i>
+          <div><b>Owning team</b>A Workflow or activity, then the legacy API</div>
+        </div>
+        <h4>Reach for it when</h4>
+        <ul class="lst">
+          <li><span>A modern interface has to call an unstable legacy API. Expose SubmitOrder; put the legacy call in an activity with retries and timeouts.</span></li>
+          <li><span>A monolith holds logic worth exposing, like CalculateQuote. Wrap it, keep the contract, and replace the implementation bit by bit.</span></li>
+          <li><span>The caller doesn’t run Workflows. A backend or script can invoke a Standalone Nexus Operation through the SDK client (Public Preview).</span></li>
+          <li><span>Teams need independent ownership: their own code, deployments and namespaces, with selected operations shared under controlled access.</span></li>
+        </ul>
+        <h4>Not when</h4>
+        <ul class="lst no">
+          <li><span>You only want an internal function to be reliable. A Workflow or Standalone Activity already does that.</span></li>
+          <li><span>A synchronous handler calls a flaky API. Keep sync handlers fast; put unreliable work behind an asynchronous operation.</span></li>
+          <li><span>You expect durable delivery to mean exactly-once side effects. Use idempotency keys.</span></li>
+        </ul>
+        <p class="small">
+          Adapters such as an HTTP or webhook endpoint, a Kafka consumer or an MCP server can turn incoming requests into Nexus calls. A Nexus
+          endpoint on its own isn’t a public REST API. More at <a href="https://docs.temporal.io/nexus" target="_blank" rel="noopener">docs.temporal.io/nexus</a>.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="route" title="Sam’s order, start to finish">
+    <p class="lede">Every idea on this page, in one workflow. The colour in the margin shows which primitive each line uses.</p>
+    <div class="two wide-left">
+      <div>
+        <div class="legend">
+          <span class="chip" style="--c:var(--red)">Activities</span>
+          <span class="chip dk" style="--c:var(--amber)">Timers</span>
+          <span class="chip" style="--c:var(--blue)">Signals and people</span>
+          <span class="chip" style="--c:var(--green)">Queries and updates</span>
+        </div>
+        <CodeBlock lines={annotatedWorkflow} label="order_workflow.py" />
+      </div>
+      <div>
+        <h3>Cheat sheet</h3>
+        <div class="scroll">
+          <table class="cheat stack">
+            <thead><tr>{cheatHeads.map((h) => <th>{h}</th>)}</tr></thead>
+            <tbody>
+              {cheatSheet.map((row) => <tr>{row.map((cell, i) => <td data-l={cheatHeads[i]}>{cell}</td>)}</tr>)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="end">
+      <h3>When to reach for something else</h3>
+      <div class="nf">
+        <div><b>The caller already copes</b>It retries, repeat processing is cheap, and nothing is left half-done on failure.</div>
+        <div><b>Losing one now and then is fine</b>An occasional lost unit of work is acceptable.</div>
+        <div><b>High volume, single action, nobody watching</b>Lots of one-step jobs with no need to cancel, reschedule or see individual items, where some loss is acceptable.</div>
+        <div><b>Moving data, not doing work</b>Streams of events and big payloads belong in a log like Kafka or in storage. Temporal orchestrates the pipeline (batches, checkpoints, backfills) and passes references, not payloads.</div>
+      </div>
+      <h3>Run it yourself</h3>
+      <p>Start a local Temporal Service with the CLI, then follow a hands-on tutorial or the SDK docs.</p>
+      <CodeBlock code="temporal server start-dev" lang="text" label="Terminal" />
+      <div class="cta gap-sm">
+        <a class="btn pri" href="https://learn.temporal.io" target="_blank" rel="noopener">Free courses at learn.temporal.io</a>
+        <a class="btn" href="https://docs.temporal.io" target="_blank" rel="noopener">Docs at docs.temporal.io</a>
+      </div>
+    </div>
+  </Section>
+
+  <footer class="foot">
+    <p>
+      It will finish: an interactive guide to when Temporal fits and how its primitives work. Sam’s order and every number in the demos are made
+      up. Code samples use the Python SDK; every Temporal SDK has the same primitives.
+    </p>
+  </footer>
+</Base>
+
+<style>
+  .two.explain { margin-top: 36px; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); }
+  .explain h3 { font-size: 24px; margin-bottom: 12px; }
+  .gap { margin-top: 28px; }
+  .gap-sm { margin-top: 14px; }
+  .panel :global(.cw) { margin-top: 4px; }
+  .vs td:first-child { color: var(--mute); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--red) 70%, transparent); text-decoration-thickness: 2px; }
+  .vs td:last-child { font-weight: 600; }
+  .cmp { margin-top: 36px; max-width: 1240px; }
+  .cmp h3 { font-size: 22px; margin-bottom: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .cheat td:first-child { font-weight: 600; }
+  .cheat td:nth-child(2) { white-space: nowrap; }
+  .end { max-width: 1240px; }
+  .end h3 { font-size: 24px; margin: 40px 0 12px; }
+  .flow { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr); align-items: stretch; gap: 6px; margin: 12px 0 16px; }
+  .flow div { border: 2px solid var(--ink); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.35; background: var(--bg); }
+  .flow div b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .flow div.k { background: var(--ink); color: var(--bg); }
+  .flow i { align-self: center; justify-self: center; width: 0; height: 0; border: 9px solid transparent; border-left: 12px solid var(--ink); margin-left: 8px; }
+  .foot { padding: 28px var(--g) 40px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--mute); }
+  .foot p { max-width: 80ch; margin: 0; }
+  @media (max-width: 1000px) {
+    .two.explain { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .flow { grid-template-columns: minmax(0, 1fr); }
+    .flow i { transform: rotate(90deg); margin: 0; }
+  }
+</style>

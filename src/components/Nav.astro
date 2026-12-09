@@ -1,0 +1,59 @@
+---
+// Chapter links drawn as stations on a line. The current chapter's dot fills in.
+const links: [string, string, string][] = [
+  ['fit', 'Fit check', 'ink'],
+  ['durable', 'Durable', 'ink'],
+  ['activities', 'Activities', 'red'],
+  ['standalone', 'Standalone', 'red'],
+  ['timers', 'Timers', 'amber'],
+  ['signals', 'Signals', 'blue'],
+  ['humans', 'People', 'blue'],
+  ['updates', 'Updates', 'green'],
+  ['saga', 'Saga', 'ink'],
+  ['later', 'Schedules & Nexus', 'amber'],
+  ['route', 'Recap', 'ink'],
+];
+---
+
+<nav class="top" aria-label="Chapters">
+  <a class="brand" href="#top">It will finish</a>
+  <div class="navl scroll" id="navl">
+    {
+      links.map(([id, label, colour]) => (
+        <a href={`#${id}`} style={`--c:var(--${colour})`}>
+          <i />
+          <span>{label}</span>
+        </a>
+      ))
+    }
+  </div>
+</nav>
+
+<style>
+  .top { display: flex; align-items: center; gap: 18px; padding: 8px var(--g); border-bottom: 1px solid var(--rule); background: var(--bg); z-index: 10; }
+  @media (min-width: 900px) {
+    .top { position: sticky; top: 0; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); }
+  }
+  .brand { font-weight: 800; text-decoration: none; white-space: nowrap; font-size: 17px; }
+  .navl { display: flex; flex: 1; position: relative; }
+  .navl::before { content: ''; position: absolute; left: 18px; right: 18px; top: 50%; height: 4px; margin-top: -2px; background: var(--rule); }
+  .navl a { flex: none; position: relative; display: flex; align-items: center; gap: 7px; padding: 10px 9px; white-space: nowrap; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--mute); }
+  .navl i { width: 14px; height: 14px; border-radius: 50%; border: 4px solid var(--c); background: var(--bg); flex: none; }
+  .navl a.on { color: var(--ink); }
+  .navl a.on i { background: var(--c); }
+  .navl span { background: var(--bg); padding-right: 3px; }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('#navl a')];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        for (const a of links) a.classList.toggle('on', a.getAttribute('href') === `#${e.target.id}`);
+      }
+    },
+    { rootMargin: '-35% 0px -60% 0px' },
+  );
+  document.querySelectorAll('section.stop').forEach((s) => observer.observe(s));
+</script>

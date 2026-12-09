@@ -1,0 +1,27 @@
+---
+// A labelled, highlighted code block with a Copy button (wired up in Base.astro).
+import { highlight, escapeHtml } from '../lib/highlight';
+import type { Tag } from '../data/route';
+
+interface Props {
+  code?: string;
+  label?: string;
+  /** 'python' gets syntax colours; 'text' is printed as is. */
+  lang?: 'python' | 'text';
+  /** Tagged lines: each gets a coloured margin marking the primitive it uses. */
+  lines?: [Tag, string][];
+}
+const { code = '', label = '', lang = 'python', lines } = Astro.props;
+const html = lang === 'python' ? highlight(code) : escapeHtml(code);
+---
+
+<div class="cw">
+  <div class="chd"><span>{label}</span><button type="button" data-copy>Copy</button></div>
+  {
+    lines ? (
+      <pre class="code ann"><code>{lines.map(([tag, line]) => <span class={tag ? `ln t-${tag}` : 'ln'} set:html={highlight(line) || ' '} />)}</code></pre>
+    ) : (
+      <pre class="code"><code set:html={html} /></pre>
+    )
+  }
+</div>

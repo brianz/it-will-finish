@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>It Will Finish</title>
+<meta name="claude:search" content="An interactive guide to Temporal and durable workflows. Readers answer a decision-tree questionnaire that sorts a job into a Workflow, a Standalone Activity or neither, then walk through live demos of a worker crash and replay, activities and retries, durable timers, signals, approvals, updates, compensation, plus Schedules and Nexus. Styled like a transit map, with each primitive drawn as a coloured line; similar in spirit to an illustrated explainer book.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a friendly field guide for engineers, plain and specific
+   IDEA a transit map: every workflow is a line, every step a station, the event history is the stamped ticket
+   PICTURE two lines, Workflows and Durable execution, merging into one Temporal trunk; each chapter's mechanism drawn live
+   COLOUR white ground, black ink; line colours red = activities, amber = timers, blue = signals and people, green = updates and queries; night #0e1116
+   TYPE Figtree 800 + Figtree, JetBrains Mono for code
+   LAYOUT one thick rail down the left joins the chapters; tools beside their text above 900px, stacked below */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#121417,#eef1f5);--mute:light-dark(#596070,#9ca4b2);--rule:light-dark(#e1e4e8,#2a313c);--panel:light-dark(#f3f4f6,#171c24);--red:light-dark(#e6261f,#ff4b42);--blue:light-dark(#0a5cff,#5b93ff);--amber:#ffb400;--green:light-dark(#00a05a,#22c07c);--g:max(5vw,16px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+p{margin:0 0 .9em;max-width:66ch}a{color:inherit}
+code,pre{font:13.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}pre code{overflow-wrap:normal}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);font-weight:700;text-decoration:none;font-size:15px}.btn.pri{background:var(--ink);color:var(--bg)}.btn:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stop{position:relative;padding:clamp(44px,5vw,80px) var(--g) clamp(44px,5vw,80px) calc(var(--g) + 64px)}.stop::before{content:"";position:absolute;left:calc(var(--g) + 14px);top:0;bottom:0;width:10px;background:var(--c,var(--ink))}
+.stop>h2{position:relative;font-size:clamp(30px,4vw,46px);margin-bottom:16px;max-width:22ch}.stn{position:absolute;left:-61px;top:2px;width:32px;height:32px;border-radius:50%;background:var(--bg);border:7px solid var(--ink)}
+.lede{font-size:18px;max-width:62ch}.small{font-size:14px;color:var(--mute)}.panel{background:var(--panel);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
+.chip{display:inline-flex;align-items:center;min-height:34px;padding:4px 13px;border-radius:999px;font-weight:700;font-size:14px;color:#fff;background:var(--c);text-decoration:none;white-space:nowrap}.chip.dk{color:#121417}.chip.inv{color:var(--bg)}
+@media(max-width:600px){.stop{padding-left:calc(var(--g) + 40px)}.stop::before{left:calc(var(--g) + 8px);width:8px}.stn{left:-42px;width:26px;height:26px;border-width:6px}.lede{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:18px;padding:8px var(--g);border-bottom:1px solid var(--rule);background:var(--bg);z-index:10}
+@media(min-width:900px){.top{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px)}}
+.brand{font-weight:800;text-decoration:none;white-space:nowrap;font-size:17px}
+.navl{display:flex;flex:1;position:relative}
+.navl::before{content:"";position:absolute;left:18px;right:18px;top:50%;height:4px;margin-top:-2px;background:var(--rule)}
+.navl a{flex:none;position:relative;display:flex;align-items:center;gap:7px;padding:10px 9px;white-space:nowrap;font-weight:600;font-size:14px;text-decoration:none;color:var(--mute)}
+.navl i{width:14px;height:14px;border-radius:50%;border:4px solid var(--c);background:var(--bg);flex:none}
+.navl a.on{color:var(--ink)}.navl a.on i{background:var(--c)}
+.navl a span{background:var(--bg);padding-right:3px}
+</style>
+<nav class="top" aria-label="Chapters">
+  <a class="brand" href="#top">It will finish</a>
+  <div class="navl scroll" id="navl">
+    <a href="#fit" style="--c:var(--ink)"><i></i><span>Fit check</span></a>
+    <a href="#durable" style="--c:var(--ink)"><i></i><span>Durable</span></a>
+    <a href="#activities" style="--c:var(--red)"><i></i><span>Activities</span></a>
+    <a href="#standalone" style="--c:var(--red)"><i></i><span>Standalone</span></a>
+    <a href="#timers" style="--c:var(--amber)"><i></i><span>Timers</span></a>
+    <a href="#signals" style="--c:var(--blue)"><i></i><span>Signals</span></a>
+    <a href="#humans" style="--c:var(--blue)"><i></i><span>People</span></a>
+    <a href="#updates" style="--c:var(--green)"><i></i><span>Updates</span></a>
+    <a href="#saga" style="--c:var(--ink)"><i></i><span>Saga</span></a>
+    <a href="#later" style="--c:var(--amber)"><i></i><span>Schedules &amp; Nexus</span></a>
+    <a href="#route" style="--c:var(--ink)"><i></i><span>Recap</span></a>
+  </div>
+</nav>
+
+<style>
+.hero{padding-top:clamp(36px,5vw,72px)}
+.hin{padding:0 var(--g);max-width:calc(1240px + 2*var(--g))}
+.hero h1{font-size:clamp(44px,7vw,80px);letter-spacing:-.035em;margin-bottom:18px}
+.hero .lede{font-size:clamp(18px,2vw,21px);max-width:44ch;margin-bottom:22px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+@media(min-width:900px){.htop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end}.htop h1{margin-bottom:0}.htop .lede{margin-bottom:18px}}
+.hfig{position:relative;height:310px;margin:clamp(20px,3vw,36px) 0 8px}
+.hfig svg{position:absolute;inset:0;width:100%;height:100%}
+#heroMap path{fill:none;stroke-width:12;stroke-linejoin:round}
+#heroMap .lw{stroke:var(--blue)}#heroMap .ld{stroke:var(--ink)}
+#heroMap .sta,#heroMap .ix{fill:var(--bg);stroke:var(--ink);stroke-width:5}
+#heroMap text{font:600 14px Figtree,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#heroMap text.big{font-size:20px;font-weight:800}
+#heroMap .pill rect{stroke:none}#heroMap .pill.w rect{fill:var(--blue)}#heroMap .pill.d rect{fill:var(--ink)}
+#heroMap .pill text{font-weight:700;font-size:15px;stroke:none;fill:#fff}#heroMap .pill.d text{fill:var(--bg)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);padding-bottom:clamp(36px,5vw,64px)}
+.three h3{font-size:20px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.three h3 i{width:18px;height:18px;border-radius:50%;border:5px solid var(--c);flex:none}
+.three p{margin:0}
+@media(max-width:980px){.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hfig{height:250px}}
+</style>
+<header class="hero" id="top">
+  <div class="hin htop">
+    <h1>It will finish.</h1>
+    <div><p class="lede">Temporal runs durable workflows. If nobody needs the answer right this second, and the work has to get done, it’s a Temporal job.</p>
+    <div class="cta"><a class="btn pri" href="#fit">Check if your job fits</a><a class="btn" href="#durable">Take the tour</a></div></div>
+  </div>
+  <div class="hfig"><svg id="heroMap" role="img" aria-label="Two transit lines, Workflows and Durable execution, merge into one shared line labelled Temporal: durable workflows, which runs on to a station labelled Guaranteed to finish."></svg></div>
+  <div class="hin three">
+    <div><h3><i style="--c:var(--blue)"></i>Workflows</h3><p>Everyone already draws these: do this, then that, wait for approval, try again if it fails. Teams usually build them out of queues, cron jobs, status columns and retry loops.</p></div>
+    <div><h3><i style="--c:var(--ink)"></i>Durable execution</h3><p>The part most people haven’t heard of. Your code’s progress is recorded step by step, so if the process dies, another one picks up exactly where it stopped. Nothing repeats, nothing is skipped.</p></div>
+    <div><h3><i style="--c:var(--ink);border-color:var(--blue);background:var(--ink)"></i>Temporal is both</h3><p>Write the workflow as ordinary code. Temporal makes every line of it durable, so the job runs to the end, whether that takes two seconds or two months.</p></div>
+  </div>
+</header>
+
+<style>
+.fit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;max-width:1240px;margin-top:26px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 4px}
+.pre button{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--rule);background:var(--bg);font-weight:600;font-size:14px}
+.pre button[aria-pressed=true]{border-color:var(--ink)}
+.q{position:relative;padding:0 0 28px 36px}
+.q::before{content:"";position:absolute;left:8px;top:6px;bottom:-6px;width:4px;background:var(--rule)}
+.q:last-child::before{display:none}
+.q::after{content:"";position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;border:4px solid var(--ink);background:var(--bg)}
+.q.done::after{background:var(--ink)}
+.ql{font-weight:700;font-size:17px;margin:0 0 4px;line-height:1.3}
+.hint{font-size:14px;color:var(--mute);margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt{min-height:44px;padding:8px 14px;border:2px solid var(--rule);border-radius:12px;background:var(--bg);font-weight:600;font-size:15px;text-align:left;line-height:1.3}
+.opt:hover{border-color:var(--mute)}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.hms{display:grid;gap:8px;margin-top:10px}
+.hm{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;padding:10px 12px;border:2px solid var(--rule);border-radius:12px;background:var(--bg);font-size:15px;line-height:1.35}
+.hm:hover{border-color:var(--mute)}
+.bx{width:22px;height:22px;border-radius:6px;border:2px solid var(--mute);margin-top:1px;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--bg)}
+.hm[aria-pressed=true],.hm.on{border-color:var(--ink)}.hm[aria-pressed=true] .bx,.hm.on .bx{background:var(--ink);border-color:var(--ink)}.hm[aria-pressed=true] .bx::after,.hm.on .bx::after{content:"✓"}
+.hm.wn[aria-pressed=true]{border-color:var(--red)}.hm.wn[aria-pressed=true] .bx{background:var(--red);border-color:var(--red)}
+.hm b{display:block;font-weight:700}.hm small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.hm .opts{margin-top:8px}.hm .opt{min-height:38px;padding:5px 12px;font-size:14px}
+.verdict{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}
+.path{margin:0 0 18px}
+.pr{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;column-gap:10px;min-height:48px}
+.pr::before,.pr::after{content:"";position:absolute;left:9px;width:4px;background:var(--rule)}
+.pr::before{top:0;bottom:50%}.pr::after{top:50%;bottom:0}
+.pr:first-child::before,.pr.last::after{display:none}
+.pr.dn::after,.pr.dn+.pr::before{background:var(--ink)}
+.pd{width:22px;height:22px;border-radius:50%;border:5px solid var(--rule);background:var(--panel);position:relative;z-index:1}
+.pr.r .pd{border-color:var(--ink)}.pr.at .pd{background:var(--ink)}
+.pq{font-weight:700;font-size:14px;color:var(--mute);line-height:1.25}.pr.r .pq{color:var(--ink)}
+.px{display:flex;align-items:center}
+.px b{width:22px;height:4px;background:var(--rule)}
+.px em{font-style:normal;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;border:2px solid var(--rule);color:var(--mute);white-space:nowrap;background:var(--panel)}
+.px.on b{background:var(--ink)}
+.px.on.k-wf em{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.px.on.k-sa em{background:var(--red);border-color:var(--red);color:#fff}
+.px.on.k-no em{border-color:var(--ink);color:var(--ink);background:var(--bg)}
+.vl{font-size:clamp(28px,3.4vw,40px);margin:0 0 8px}
+.verdict h3.sub{font-size:16px;margin:18px 0 8px}
+.why{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:15px}
+.why li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;line-height:1.4}
+.why i{width:14px;height:14px;border-radius:50%;background:var(--c);margin-top:3px}
+.warn{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:15px;line-height:1.4}
+.warn li{border-left:4px solid var(--red);padding:2px 0 2px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.vbar{display:none}
+@media(max-width:900px){.fit{grid-template-columns:minmax(0,1fr)}.verdict{position:static;max-height:none}
+.vbar{display:flex;position:sticky;bottom:10px;z-index:4;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;margin-top:4px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.vbar a{color:var(--bg);font-size:14px;white-space:nowrap;padding:6px 8px}}
+</style>
+<section class="stop" id="fit" style="--c:var(--ink)">
+  <h2><span class="stn"></span>Is it Temporal-shaped?</h2>
+  <p class="lede">Three questions sort a job into a Workflow, a Standalone Activity, or “you probably don’t need Temporal”. Then the hallmarks confirm it, and the anti-patterns keep you out of trouble. Answer for one job you have in mind, or load an example.</p>
+  <div class="pre" id="presets"><span class="small">Examples:</span></div>
+  <p class="small" id="presetNote"></p>
+  <div class="fit">
+    <div>
+      <div id="qs"></div>
+      <div class="vbar" id="vbar"><span id="vbLabel">Use a Workflow</span><a href="#verdict">See why</a></div>
+    </div>
+    <aside class="verdict panel" id="verdict" aria-live="polite">
+      <div class="path" id="path" aria-label="Your path through the decision tree"></div>
+      <h3 class="vl" id="vLabel">Use a Workflow</h3>
+      <p id="vText" style="margin:0 0 6px"></p>
+      <p class="small" id="vCount" style="margin:0"></p>
+      <div id="vWhyW"><h3 class="sub" id="vWhyH">Why</h3><ul class="why" id="vWhy"></ul></div>
+      <div id="vWarnW"><h3 class="sub">Watch out</h3><ul class="warn" id="vWarn"></ul></div>
+      <div id="vChipW"><h3 class="sub">What you’ll use</h3><div class="chips" id="vChips"></div></div>
+      <div id="vCodeW"><h3 class="sub">A first sketch</h3><pre class="code" data-label="Python, generated from your answers" id="vCode"><code></code></pre></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+.demo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;max-width:1240px;margin-top:22px;align-items:start}
+.lane{background:var(--panel);border-radius:18px;padding:18px 18px 14px;margin-bottom:14px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.lh h3{font-size:19px}
+.wk{font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;border:2px solid var(--ink);white-space:nowrap}
+.wk.down{border-color:var(--red);color:var(--red)}
+.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.track::before{content:"";position:absolute;left:12.5%;right:12.5%;top:13px;height:8px;background:var(--rule)}
+.st{display:grid;justify-items:center;align-content:start;text-align:center;gap:6px;position:relative;padding:0 2px}
+.dot{width:34px;height:34px;border-radius:50%;background:var(--bg);border:7px solid var(--mute);position:relative}
+.st.active .dot{border-color:var(--ink);animation:pulse 1s ease-in-out infinite}
+.st.done .dot{border-color:var(--ink);background:var(--ink)}
+.st.replay .dot{border-color:var(--ink);background:var(--panel);box-shadow:inset 0 0 0 4px var(--ink)}
+.st.crashed .dot{border-color:var(--red)}
+.st.bad .dot{border-color:var(--red);background:var(--red)}
+.nm{font-weight:600;font-size:14px;line-height:1.25}
+.tag{font-size:13px;color:var(--mute);min-height:1.3em;line-height:1.25}
+.st.bad .tag,.st.crashed .tag{color:var(--red);font-weight:700}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.say{min-height:3.1em;font-size:15px;margin:14px 0 0;line-height:1.4}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.hist{background:var(--ink);color:var(--bg);border-radius:18px;padding:18px}
+.hist h3{font-size:17px;margin-bottom:4px}
+.hist p{font-size:14px;opacity:.75;margin-bottom:10px}
+.hl{list-style:none;margin:0;padding:0;max-height:440px;overflow:auto;font:13px/1.45 "JetBrains Mono",ui-monospace,monospace}
+.hl li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px;padding:5px 6px;border-radius:6px;transition:background .3s}
+.hl li b{font-weight:600}.hl li small{display:block;opacity:.7;font-size:13px}
+.hl li.note{color:var(--red);font-family:Figtree,sans-serif;font-weight:700;grid-template-columns:minmax(0,1fr)}
+.hl li.fl{background:color-mix(in srgb,var(--amber) 55%,transparent)}
+.hl li.empty{opacity:.6;grid-template-columns:minmax(0,1fr);font-family:Figtree,sans-serif}
+.explain{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);max-width:1240px;margin-top:36px;align-items:start}
+.explain h3{font-size:24px;margin-bottom:12px}
+@media(max-width:1000px){.demo,.explain{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="stop" id="durable" style="--c:var(--ink)">
+  <h2><span class="stn"></span>Durable execution, in one crash</h2>
+  <p class="lede">Sam orders a $1,200 bike, and four things have to happen. Below, the same job runs two ways: as a plain background job, and as a Temporal workflow. Crash the worker whenever you like.</p>
+  <p class="small">Sam and the order are made up. Times are sped up.</p>
+  <div class="demo">
+    <div>
+      <div class="ctl"><button class="btn pri" id="dRun">Run the order</button><button class="btn" id="dCrash" disabled>Crash the worker</button><span class="small" id="dNote"></span></div>
+      <div class="lane" id="laneP"><div class="lh"><h3>Plain background job</h3><span class="wk">Worker A</span></div><ol class="track"></ol><p class="say" aria-live="polite">Waiting to start.</p></div>
+      <div class="lane" id="laneT"><div class="lh"><h3>Temporal workflow</h3><span class="wk">Worker A</span></div><ol class="track"></ol><p class="say" aria-live="polite">Waiting to start.</p></div>
+    </div>
+    <div class="hist"><h3>Event History</h3><p>Kept by the Temporal Service, not the worker. Simplified: workflow-task events hidden.</p><ol class="hl" id="hist"><li class="empty">Run the order to see events appear.</li></ol></div>
+  </div>
+  <div class="explain">
+    <div>
+      <h3>What just happened</h3>
+      <p>The plain job keeps its progress in memory. When the process dies, the record of which steps finished dies with it. Depending on how it’s wired, it either reruns from the top (Sam pays twice) or never reruns at all (the order sits half-done and nobody knows).</p>
+      <p>The Temporal workflow writes each step’s result to its Event History. When a worker dies, another worker runs the same workflow code from the top, but finished activities aren’t called again: their results come straight from history. That’s <strong>replay</strong>. The code reaches the step that never finished and carries on.</p>
+      <p>Replay is also why workflow code has to be deterministic. The second time through, it must make the same decisions it made the first time. Anything that could come out differently, like a network call, the clock or a random number, goes in an activity or uses the SDK’s safe version.</p>
+    </div>
+    <pre class="code" data-hl data-label="The Temporal version, in Python"><code>@workflow.defn
+class OrderWorkflow:
+    @workflow.run
+    async def run(self, order: Order) -> str:
+        # Each line is a checkpoint. A crash resumes from here, not from the top.
+        await workflow.execute_activity(charge_card, order, start_to_close_timeout=MIN)
+        await workflow.execute_activity(reserve_stock, order, start_to_close_timeout=MIN)
+        await workflow.execute_activity(book_courier, order, start_to_close_timeout=MIN)
+        await workflow.execute_activity(send_receipt, order, start_to_close_timeout=MIN)
+        return "done"</code></pre>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);max-width:1240px;margin-top:28px;align-items:start}
+.two h3{font-size:22px;margin-bottom:10px}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.sort{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.sort li{background:var(--panel);border-radius:14px;padding:12px 14px;border-left:6px solid transparent}
+.sort li.ok{border-left-color:var(--green)}.sort li.no{border-left-color:var(--red)}
+.srow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.srow code{font-size:13.5px;font-weight:600}
+.pick{display:flex;gap:6px}
+.pick button{min-height:40px;padding:6px 12px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);font-weight:700;font-size:14px}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sw{font-size:14px;margin:8px 0 0;color:var(--mute)}.sw b{color:var(--ink)}
+.retry{margin-top:6px}
+.rng{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0 14px}
+.rng label{font-weight:700}
+input[type=range]{accent-color:var(--red);width:min(260px,100%);height:44px}
+.rv{font-weight:700;min-width:7.5em}
+.att{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px}
+.att span{display:inline-flex;align-items:center;min-height:34px;padding:4px 11px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+.att .f{border:2px solid var(--red);color:var(--red)}.att .s{background:var(--green);color:#fff}.att .w{color:var(--mute);font-weight:600;padding:4px 2px}
+.rsum{margin:12px 0 18px;font-size:15px}
+.note{border-left:5px solid var(--c,var(--ink));padding:2px 0 2px 14px;font-size:15px;margin-top:18px}
+</style>
+<section class="stop" id="activities" style="--c:var(--red)">
+  <h2><span class="stn"></span>Activities: anything that touches the world</h2>
+  <p class="lede">Workflow code decides what happens next. Activities do the things that can fail or come out differently each time: network calls, databases, files, emails, LLMs. Temporal records each activity’s result, retries it when it fails, and on replay hands back the recorded result instead of calling it again.</p>
+  <div class="two">
+    <div>
+      <h3>Workflow code or activity?</h3>
+      <p>Sort each line from Sam’s order. The first one is done for you.</p>
+      <p class="sw" id="sScore"></p>
+      <ol class="sort" id="sort"></ol>
+      <button class="btn" id="sReset" style="margin-top:12px">Start over</button>
+    </div>
+    <div class="retry">
+      <h3>Retries you don’t write</h3>
+      <p>Activities retry by default: after 1 second, then 2, 4, 8 and so on, up to 100 seconds between attempts, with no cap on attempts unless you set one. Your workflow code just sees the final result.</p>
+      <div class="panel">
+        <div class="rng"><label for="rate">This API fails</label><input type="range" id="rate" min="0" max="90" step="10" value="60"><span class="rv" id="rateV">60% of calls</span><button class="btn pri" id="rCall">Call it</button></div>
+        <div class="att" id="att" aria-live="polite"></div>
+        <p class="rsum" id="rSum"></p>
+        <pre class="code" data-hl data-label="Tune it per activity"><code>await workflow.execute_activity(
+    charge_card,
+    order,
+    start_to_close_timeout=timedelta(seconds=30),  # limit per attempt
+    retry_policy=RetryPolicy(
+        initial_interval=timedelta(seconds=1),
+        backoff_coefficient=2.0,
+        maximum_interval=timedelta(seconds=100),
+        maximum_attempts=0,  # 0 means no limit
+        non_retryable_error_types=["CardDeclined"],
+    ),
+)</code></pre>
+      </div>
+      <p class="note">One catch: activities run <strong>at least once</strong>. If a worker dies after the card is charged but before the result is recorded, the charge runs again. Give side effects an idempotency key, such as the workflow ID, and the payment provider ignores the repeat.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.vs{width:100%;border-collapse:collapse;font-size:15px}
+.vs th,.vs td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.vs thead th{border-bottom:2px solid var(--ink);font-weight:800}
+.vs td:first-child{color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--red) 70%,transparent);text-decoration-thickness:2px}
+.vs td:last-child{font-weight:600}
+.nf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.nf div{background:var(--panel);border-radius:14px;padding:14px 16px;font-size:15px}
+.nf b{display:block;margin-bottom:4px}
+@media(max-width:700px){.nf{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="stop" id="standalone" style="--c:var(--red)">
+  <h2><span class="stn"></span>Standalone Activities: a durable job, not a process</h2>
+  <p class="lede">Some work is one thing from the business’s point of view: send this email, run this inference, render this report, process this file. There’s no middle to remember, but it mustn’t be silently dropped. A Standalone Activity runs one activity straight from a client, with retries, timeouts, deduplication by ID and visibility, and no Workflow around it.</p>
+  <p class="small">Standalone Activities are in Public Preview.</p>
+  <div class="two">
+    <div>
+      <h3>The job queue you don’t have to build</h3>
+      <div class="scroll"><table class="vs stack">
+        <thead><tr><th>What you’d build around a queue</th><th>What a Standalone Activity gives you</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Build">Celery, Sidekiq, BullMQ or SQS workers</td><td data-l="Built in">A task queue and the workers you already run</td></tr>
+          <tr><td data-l="Build">Retry tables and backoff code</td><td data-l="Built in">A retry policy with exponential backoff</td></tr>
+          <tr><td data-l="Build">Your own dedupe logic</td><td data-l="Built in">A business Activity ID, with conflict policies for repeat starts</td></tr>
+          <tr><td data-l="Build">A status table and an “is it done?” endpoint</td><td data-l="Built in">A handle by ID: result, describe, cancel, terminate</td></tr>
+          <tr><td data-l="Build">A sweeper for stuck jobs</td><td data-l="Built in">Timeouts, plus heartbeats for long jobs</td></tr>
+          <tr><td data-l="Build">One-off dashboards</td><td data-l="Built in">List and count executions, and the usual activity metrics</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note" style="--c:var(--red)">It’s the same activity code your workflows call; only how you start it changes. Orchestrating several activities? Workflow. Just one? Standalone Activity. Wrapping a single activity in a workflow pays for orchestration you don’t use.</p>
+    </div>
+    <div>
+      <pre class="code" data-hl data-label="Start it from your app, not from a workflow"><code>handle = await client.start_activity(
+    send_welcome_email,
+    args=[user_id],
+    id=f"send-welcome-email:{user_id}",  # business ID: addressable, deduplicated
+    task_queue="emails",
+    start_to_close_timeout=timedelta(seconds=30),
+)
+
+# Later, from anywhere: is it done, and what did it return?
+handle = client.get_activity_handle(activity_id=f"send-welcome-email:{user_id}")
+result = await handle.result()</code></pre>
+      <h3 style="margin-top:28px">When it’s really a Workflow</h3>
+      <div class="nf">
+        <div><b>You’re chaining jobs</b>If your code starts B when A finishes, or polls A to decide what’s next, you’ve hand-written a Workflow.</div>
+        <div><b>It waits in the middle</b>For a person, an event or a timer. That needs a Workflow.</div>
+        <div><b>Redoing it is costly or harmful</b>Split it into Workflow steps so finished work isn’t repeated.</div>
+        <div><b>Failure must undo something</b>Compensation in other systems is modelled in a Workflow.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.durs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.durs button{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--rule);background:var(--bg);font-weight:700;font-size:14px}
+.durs button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#121417}
+.tbar{position:relative;height:44px;border-radius:12px;background:var(--bg);border:2px solid var(--rule);overflow:hidden;margin:12px 0 6px}
+.tbar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--amber)}
+.tbar span{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:15px;color:#121417}
+.tsv{font-size:14px;color:var(--mute);margin:0 0 16px}
+.fleet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px;min-height:64px}
+.wb{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-weight:700;font-size:14px;line-height:1.25;transition:opacity .3s}
+.wb small{display:block;font-weight:600;color:var(--mute);font-size:13px}
+.wb.rs{opacity:.3}
+.fleet .none{grid-column:1/-1;border:2px dashed var(--rule);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:600;font-size:14px;text-align:center;padding:8px}
+.tlog{list-style:none;margin:12px 0 0;padding:0;font:13px/1.45 "JetBrains Mono",ui-monospace,monospace;display:grid;gap:4px}
+.tlog li b{font-weight:600}.tlog li span{color:var(--mute);font-family:Figtree,sans-serif}
+.tlog li.k b{color:light-dark(#9a6a00,var(--amber))}
+</style>
+<section class="stop" id="timers" style="--c:var(--amber)">
+  <h2><span class="stn"></span>Timers: sleep for a month, safely</h2>
+  <p class="lede">A durable timer is one line of code. It lives on the Temporal Service, not in your process, so you can deploy, restart or scale your workers to zero while it runs. When it fires, the workflow wakes on whichever worker is around and carries on.</p>
+  <div class="two">
+    <div>
+      <h3>What it’s for</h3>
+      <p>Trial expirations. “Remind me in three days.” SLAs and deadlines. Polling something slowly. Asking for a review a month after delivery. Retrying a whole process tomorrow morning.</p>
+      <p>A sleeping workflow uses no worker compute. It can even be evicted from a worker’s memory; when the timer fires, it’s replayed from history and continues on the next line.</p>
+      <pre class="code" id="tCode" data-label="Sam’s order, after delivery"><code></code></pre>
+    </div>
+    <div class="panel">
+      <div class="durs" id="durs" role="group" aria-label="Timer length"></div>
+      <div class="tbar"><i id="tFill"></i><span id="tLab">Day 1 of 30</span></div>
+      <p class="tsv">Timer held by the Temporal Service. Compressed to a few seconds here.</p>
+      <strong>Your workers</strong>
+      <div class="fleet" id="fleet"></div>
+      <div class="ctl"><button class="btn" id="tDeploy">Deploy new code</button><button class="btn" id="tScale">Scale to zero</button><button class="btn" id="tRe">Restart timer</button></div>
+      <ol class="tlog" id="tlog" aria-live="polite"></ol>
+    </div>
+  </div>
+</section>
+
+<style>
+.seqw{padding-top:4px}
+.seq{position:relative;padding-top:40px;margin-top:6px}
+.seq .heads{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-weight:800;font-size:15px}
+.seq .life{position:absolute;top:34px;bottom:0;width:2px;margin-left:-1px;background:var(--rule)}
+.row{position:relative;height:74px;opacity:.2;transition:opacity .35s}
+.row.on{opacity:1}
+.row .bar{position:absolute;top:30px;height:4px;background:currentColor;border-radius:2px}
+.row .bar.dash{background:none;border-top:4px dashed currentColor;height:0}
+.row .bar::after{content:"";position:absolute;top:-8px;border:10px solid transparent}
+.row .bar.dash::after{top:-12px}
+.row .bar.r::after{right:-14px;border-left-color:currentColor}
+.row .bar.l::after{left:-14px;border-right-color:currentColor}
+.row .lab{position:absolute;top:4px;font:600 13px/1.3 "JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.row .lab.p{font-family:Figtree,sans-serif;font-size:14px}
+.row .ev{position:absolute;top:40px;font-size:13px;color:var(--mute);white-space:nowrap}
+.row .loop{position:absolute;top:21px;width:22px;height:22px;margin-left:-11px;border-radius:50%;border:4px solid currentColor;background:var(--panel)}
+.row.k-a{color:var(--red)}.row.k-s{color:var(--blue)}.row.k-h{color:var(--ink)}
+.row .lab,.row .ev{color:var(--ink)}.row .ev{color:var(--mute)}
+</style>
+<section class="stop" id="signals" style="--c:var(--blue)">
+  <h2><span class="stn"></span>Signals: wait for someone else to call back</h2>
+  <p class="lede">Plenty of work hands off to another system and waits: a courier, a payment provider, an identity check, a long batch job. The workflow waits on a condition; your webhook handler sends a signal when the callback arrives. The signal is written to history, so it isn’t lost, even if it shows up before the workflow starts waiting.</p>
+  <div class="two">
+    <div class="panel seqw">
+      <div class="ctl"><button class="btn pri" id="sLate">Play: callback comes later</button><button class="btn" id="sEarly">Play: callback comes early</button></div>
+      <div class="seq" id="seq"></div>
+      <p class="say" id="sSay" aria-live="polite"></p>
+    </div>
+    <div>
+      <pre class="code" data-hl data-label="Workflow side"><code>@workflow.signal
+def courier_picked_up(self) -> None:
+    self.picked_up = True
+
+# ...inside run()
+await workflow.execute_activity(request_pickup, order, start_to_close_timeout=MIN)
+await workflow.wait_condition(lambda: self.picked_up)
+await workflow.execute_activity(send_tracking_email, order, start_to_close_timeout=MIN)</code></pre>
+      <div style="height:14px"></div>
+      <pre class="code" data-hl data-label="Your webhook handler"><code>handle = client.get_workflow_handle(f"order-{order_id}")
+await handle.signal(OrderWorkflow.courier_picked_up)</code></pre>
+      <p class="note" style="--c:var(--blue)">Signals are fire-and-forget: the sender gets no answer back. When it needs one, use an update. If the other system can’t send a signal, an activity can also hand its task token to that system and be completed from outside (asynchronous activity completion).</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.hfork{position:relative;height:280px;margin:6px 0 4px}
+.hfork svg{position:absolute;inset:0;width:100%;height:100%}
+#forkMap path{fill:none;stroke-width:11;stroke-linejoin:round;stroke:var(--rule);transition:stroke .3s}
+#forkMap path.main{stroke:var(--blue)}#forkMap path.on{stroke:var(--blue)}#forkMap path.on.timeout{stroke:var(--amber)}
+#forkMap circle{fill:var(--bg);stroke:var(--ink);stroke-width:5}
+#forkMap text{font:700 14px Figtree,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+#forkMap text.m{fill:var(--mute);font-weight:600}
+.cd{position:relative;height:40px;border-radius:12px;background:var(--bg);border:2px solid var(--rule);overflow:hidden;margin:4px 0 12px}
+.cd i{position:absolute;inset:0 auto 0 0;width:100%;background:color-mix(in srgb,var(--amber) 70%,var(--bg))}
+.cd span{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:15px}
+.hout{font-size:15px;min-height:4.4em;margin:10px 0 0}
+</style>
+<section class="stop" id="humans" style="--c:var(--blue)">
+  <h2><span class="stn"></span>Human in the loop: a signal with a deadline</h2>
+  <p class="lede">An approval is just a signal from a person. The twist is that people go on holiday, so the wait gets a timeout. Whichever comes first, the decision or the deadline, picks the path.</p>
+  <div class="two">
+    <div class="panel">
+      <p style="margin-bottom:4px"><strong>Sam’s bike is over $1,000, so a reviewer must approve it.</strong> If nobody decides within 48 hours, the team lead is paged.</p>
+      <div class="hfork"><svg id="forkMap" role="img" aria-label="A line splits three ways after the review station: approve, reject, or timeout."></svg></div>
+      <div class="cd"><i id="cdFill"></i><span id="cdLab">48 hours left to decide</span></div>
+      <div class="ctl"><button class="btn pri" id="hA">Approve</button><button class="btn" id="hR">Reject</button><button class="btn" id="hS">Start over</button></div>
+      <p class="hout" id="hOut" aria-live="polite">Waiting for a reviewer. Do nothing and watch the deadline win.</p>
+    </div>
+    <div>
+      <pre class="code" data-hl data-label="The race between a person and a timer"><code>@workflow.signal
+def decide(self, decision: str) -> None:
+    self.decision = decision
+
+# ...inside run()
+try:
+    await workflow.wait_condition(
+        lambda: self.decision is not None, timeout=timedelta(hours=48))
+except asyncio.TimeoutError:
+    await workflow.execute_activity(page_team_lead, order, start_to_close_timeout=MIN)
+    await workflow.wait_condition(lambda: self.decision is not None)
+
+if self.decision == "reject":
+    await workflow.execute_activity(email_cancellation, order, start_to_close_timeout=MIN)
+    return "cancelled"</code></pre>
+      <p class="note" style="--c:var(--blue)">The reviewer’s screen sends the signal through your API, just like the courier’s webhook. If that screen needs an answer back, such as “someone already approved this”, make the decision an update instead.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.ucard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:15px;margin:0 0 16px}
+.ucard dt{color:var(--mute);font-weight:600}.ucard dd{margin:0;font-weight:700}
+.ubtns{display:grid;gap:8px;margin-bottom:12px}
+.ub{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--rule);background:var(--bg);text-align:left;font-weight:600}
+.ub:hover{border-color:var(--mute)}
+.ub .chip{min-height:28px;font-size:13px;padding:2px 10px}
+.ub code{font-size:13px}
+.feed{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.feed li{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
+.feed li code{font-size:13px}.feed li .h{color:var(--mute);display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-weight:800;border-bottom:2px solid var(--ink)}
+tbody th{font-weight:600;color:var(--mute)}
+.cmp{margin-top:36px;max-width:1240px}
+.cmp h3{font-size:22px;margin-bottom:10px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack th,.stack td{border:0;padding:3px 0}.stack td{display:flex;justify-content:space-between;gap:12px}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}.stack tbody th{color:var(--ink);font-weight:800}}
+</style>
+<section class="stop" id="updates" style="--c:var(--green)">
+  <h2><span class="stn"></span>Updates and queries: change it while it runs</h2>
+  <p class="lede">A running workflow is a live object you can talk to. Queries read its state. Signals push data in. Updates push a change in and wait for an answer, and a validator can turn a bad change away before it’s ever recorded.</p>
+  <div class="two">
+    <div class="panel">
+      <dl class="ucard" id="ucard"></dl>
+      <div class="ubtns">
+        <button class="ub" id="uQ"><span class="chip" style="--c:var(--green)">Query</span><code>get_status()</code></button>
+        <button class="ub" id="uS"><span class="chip" style="--c:var(--blue)">Signal</span><code>add_gift_note("Happy birthday!")</code></button>
+        <button class="ub" id="uU"><span class="chip" style="--c:var(--green)">Update</span><code>change_address("12 Elm St")</code></button>
+      </div>
+      <div class="ctl" style="margin:0"><button class="btn" id="uP">Courier picks it up</button><button class="btn" id="uR">Reset</button></div>
+      <ol class="feed" id="feed" aria-live="polite"></ol>
+    </div>
+    <div>
+      <pre class="code" data-hl data-label="Handlers on the workflow, calls from your app"><code>@workflow.query
+def get_status(self) -> str:
+    return self.status
+
+@workflow.signal
+def add_gift_note(self, note: str) -> None:
+    self.gift_note = note
+
+@workflow.update
+def change_address(self, address: str) -> str:
+    self.address = address
+    return "Address changed. Arrives Friday."
+
+@change_address.validator
+def check_address(self, address: str) -> None:
+    if self.picked_up:
+        raise ValueError("Already picked up")
+
+# From your app or support tool
+status = await handle.query(OrderWorkflow.get_status)
+reply = await handle.execute_update(OrderWorkflow.change_address, "12 Elm St")</code></pre>
+    </div>
+  </div>
+  <div class="cmp">
+    <h3>Which one do I use?</h3>
+    <table class="stack">
+      <thead><tr><th></th><th>Query</th><th>Signal</th><th>Update</th></tr></thead>
+      <tbody>
+        <tr><th>Changes state</th><td data-l="Query">No</td><td data-l="Signal">Yes</td><td data-l="Update">Yes</td></tr>
+        <tr><th>Caller gets an answer</th><td data-l="Query">Yes</td><td data-l="Signal">No</td><td data-l="Update">Yes</td></tr>
+        <tr><th>Written to history</th><td data-l="Query">No</td><td data-l="Signal">Yes</td><td data-l="Update">Yes, once accepted</td></tr>
+        <tr><th>Can be turned away up front</th><td data-l="Query">Not needed</td><td data-l="Signal">No</td><td data-l="Update">Yes, by a validator</td></tr>
+        <tr><th>Typical use</th><td data-l="Query">Status pages, dashboards</td><td data-l="Signal">Callbacks, approvals, events</td><td data-l="Update">Edits that need confirmation</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;list-style:none;margin:0;padding:0}
+.sg::before{content:"";position:absolute;left:16.67%;right:16.67%;top:13px;height:8px;background:var(--rule)}
+.sg.cp::before{right:50%;background:color-mix(in srgb,var(--red) 25%,var(--rule))}
+.sgl{font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 10px}
+.st.undone .nm{text-decoration:line-through;color:var(--mute)}
+.st.undone .dot{border-color:var(--mute);background:var(--panel)}
+.st.ud .dot{border-color:var(--red);background:var(--red)}
+.st.ud .tag{color:var(--ink);font-weight:600}
+.st.blank{visibility:hidden}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);align-items:stretch;gap:6px;margin:12px 0 16px}
+.flow div{border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35;background:var(--bg)}
+.flow div b{display:block;font-size:15px;margin-bottom:2px}
+.flow div.k{background:var(--ink);color:var(--bg)}
+.flow i{align-self:center;justify-self:center;width:0;height:0;border:9px solid transparent;border-left:12px solid var(--ink);margin-left:8px}
+.lst{list-style:none;padding:0;margin:6px 0 14px;display:grid;gap:8px;font-size:15px;line-height:1.4}
+.lst li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+.lst li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:4px;border:3px solid var(--c,var(--ink))}
+.lst.no li::before{border-color:var(--red);background:var(--red);border-radius:3px}
+.cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1240px;margin-top:28px;align-items:start}
+.cards2 h3{font-size:22px;margin-bottom:8px}
+.cards2 h4{font-size:15px;margin:14px 0 2px}
+@media(max-width:1000px){.cards2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}.flow i{transform:rotate(90deg);margin:0}}
+</style>
+<section class="stop" id="saga" style="--c:var(--ink)">
+  <h2><span class="stn"></span>Compensation: when failure has to be unwound</h2>
+  <p class="lede">Some failures arrive late. The card is charged and the bike reserved, and then no courier can take it. Retrying won’t help, and the earlier steps have to be undone in other systems. In a workflow that’s ordinary code: register an undo for each step, and run them in reverse when a later step fails for good.</p>
+  <div class="two">
+    <div class="panel">
+      <div class="ctl"><button class="btn pri" data-f="2">No courier can take it</button><button class="btn" data-f="1">Bike is out of stock</button><button class="btn" data-f="-1">Everything works</button></div>
+      <p class="sgl">Steps</p>
+      <ol class="sg" id="sgF"></ol>
+      <p class="sgl">Undo, run in reverse</p>
+      <ol class="sg cp" id="sgC"></ol>
+      <p class="say" id="sgSay" aria-live="polite">Pick a failure to see the workflow unwind.</p>
+    </div>
+    <div>
+      <pre class="code" data-hl data-label="A saga is a try/except around activities"><code>from temporalio.exceptions import ActivityError
+
+# ...inside run()
+undo = []
+try:
+    undo.append(refund_card)  # register first, in case the step half-succeeds
+    await workflow.execute_activity(charge_card, order, start_to_close_timeout=MIN)
+    undo.append(release_stock)
+    await workflow.execute_activity(reserve_stock, order, start_to_close_timeout=MIN)
+    await workflow.execute_activity(book_courier, order, start_to_close_timeout=MIN)
+except ActivityError:
+    for step in reversed(undo):
+        await workflow.execute_activity(step, order, start_to_close_timeout=MIN)
+    raise</code></pre>
+      <p class="note">Compensations are activities too, so they’re retried, recorded and crash-safe. Make them idempotent: refunding a charge that never happened should be a no-op.</p>
+    </div>
+  </div>
+</section>
+
+<section class="stop" id="later" style="--c:var(--amber)">
+  <h2><span class="stn"></span>Schedules and Nexus: when it runs, and who can call it</h2>
+  <p class="lede">Two more tools sit around Workflows and Standalone Activities. Schedules and Start Delay decide when work begins. Nexus decides who can call it, and through what contract.</p>
+  <div class="cards2">
+    <div class="panel">
+      <h3>Schedules and Start Delay</h3>
+      <p>For timed work where missing a run, losing its progress or repeating its effects would matter. Prefer Schedules over the older Cron Job option.</p>
+      <h4>Reach for it when</h4>
+      <ul class="lst" style="--c:var(--amber)">
+        <li><span>Work repeats on a calendar or interval: nightly reconciliation, monthly billing, a partner sync.</span></li>
+        <li><span>Operators need control: pause, update, trigger a run now, or backfill a missed period without a code change.</span></li>
+        <li><span>Late or overlapping runs need a policy: skip, buffer or overlap; a catch-up window; a deliberate time zone; jitter when many jobs start at once.</span></li>
+        <li><span>Work should begin once, later. Start Delay means the caller needn’t stay alive or keep a table of pending starts.</span></li>
+      </ul>
+      <h4>Not when</h4>
+      <ul class="lst no">
+        <li><span>Cron polls for the next step of a process. Model the process as a Workflow and use a durable timer.</span></li>
+        <li><span>You assume a schedule makes side effects safe. Use idempotent activities; disposable work may only need a simpler scheduler.</span></li>
+        <li><span>You want Start Delay on a Schedule or Cron Job. It can’t be combined with either.</span></li>
+      </ul>
+      <pre class="code" data-hl data-label="Every night at 2am, and once in eight hours"><code>await client.create_schedule(
+    "nightly-reconciliation",
+    Schedule(
+        action=ScheduleActionStartWorkflow(
+            ReconcileWorkflow.run, id="reconcile", task_queue="finance"),
+        spec=ScheduleSpec(cron_expressions=["0 2 * * *"], time_zone_name="America/Chicago"),
+        policy=SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP,
+                              catchup_window=timedelta(hours=6)),
+    ),
+)
+
+await client.start_workflow(
+    MaintenanceWorkflow.run, id="maintenance-db-7", task_queue="ops",
+    start_delay=timedelta(hours=8))</code></pre>
+    </div>
+    <div class="panel">
+      <h3>Nexus</h3>
+      <p>For when callers need a reliable business capability behind a stable service contract. The owner can change the implementation without callers depending on its Workflow types, task queues or namespace.</p>
+      <div class="flow" aria-label="Callers call a Nexus operation, which runs on the owning team's workers">
+        <div><b>Callers</b>Another team’s workflow, a web backend, a script or gateway</div><i></i>
+        <div class="k"><b>Nexus operation</b>SubmitOrder, CalculateQuote: the contract</div><i></i>
+        <div><b>Owning team</b>A Workflow or activity, then the legacy API</div>
+      </div>
+      <h4>Reach for it when</h4>
+      <ul class="lst">
+        <li><span>A modern interface has to call an unstable legacy API. Expose SubmitOrder; put the legacy call in an activity with retries and timeouts.</span></li>
+        <li><span>A monolith holds logic worth exposing, like CalculateQuote. Wrap it, keep the contract, and replace the implementation bit by bit.</span></li>
+        <li><span>The caller doesn’t run Workflows. A backend or script can invoke a Standalone Nexus Operation through the SDK client (Public Preview).</span></li>
+        <li><span>Teams need independent ownership: their own code, deployments and namespaces, with selected operations shared under controlled access.</span></li>
+      </ul>
+      <h4>Not when</h4>
+      <ul class="lst no">
+        <li><span>You only want an internal function to be reliable. A Workflow or Standalone Activity already does that.</span></li>
+        <li><span>A synchronous handler calls a flaky API. Keep sync handlers fast; put unreliable work behind an asynchronous operation.</span></li>
+        <li><span>You expect durable delivery to mean exactly-once side effects. Use idempotency keys.</span></li>
+      </ul>
+      <p class="small" style="margin:0">Adapters such as an HTTP or webhook endpoint, a Kafka consumer or an MCP server can turn incoming requests into Nexus calls. A Nexus endpoint on its own isn’t a public REST API. More at <a href="https://docs.temporal.io/nexus" target="_blank" rel="noopener">docs.temporal.io/nexus</a>.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 14px}
+.code.ann .ln{display:block;margin-left:-18px;padding-left:13px;border-left:5px solid transparent}
+.ln.t-a{border-left-color:var(--red)!important}.ln.t-t{border-left-color:var(--amber)!important}.ln.t-s{border-left-color:var(--blue)!important}.ln.t-u{border-left-color:var(--green)!important}
+.cheat td:first-child{font-weight:600}
+.cheat td:nth-child(2){white-space:nowrap}
+.end{max-width:1240px}
+.end h3{font-size:24px;margin:40px 0 12px}
+</style>
+<section class="stop" id="route" style="--c:var(--ink)">
+  <h2><span class="stn"></span>Sam’s order, start to finish</h2>
+  <p class="lede">Every idea on this page, in one workflow. The colour in the margin shows which primitive each line uses.</p>
+  <div class="two" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+    <div>
+      <div class="legend"><span class="chip" style="--c:var(--red)">Activities</span><span class="chip dk" style="--c:var(--amber)">Timers</span><span class="chip" style="--c:var(--blue)">Signals and people</span><span class="chip" style="--c:var(--green)">Queries and updates</span></div>
+      <pre class="code ann" id="annCode" data-label="order_workflow.py"><code></code></pre>
+    </div>
+    <div class="end">
+      <h3 style="margin-top:0">Cheat sheet</h3>
+      <div class="scroll"><table class="cheat stack" id="cheat">
+        <thead><tr><th>You need to</th><th>Use</th><th>Worth knowing</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="end">
+    <h3>When to reach for something else</h3>
+    <div class="nf">
+      <div><b>The caller already copes</b>It retries, repeat processing is cheap, and nothing is left half-done on failure.</div>
+      <div><b>Losing one now and then is fine</b>An occasional lost unit of work is acceptable.</div>
+      <div><b>High volume, single action, nobody watching</b>Lots of one-step jobs with no need to cancel, reschedule or see individual items, where some loss is acceptable.</div>
+      <div><b>Moving data, not doing work</b>Streams of events and big payloads belong in a log like Kafka or in storage. Temporal orchestrates the pipeline (batches, checkpoints, backfills) and passes references, not payloads.</div>
+    </div>
+    <h3>Run it yourself</h3>
+    <p>Start a local Temporal Service with the CLI, then follow a hands-on tutorial or the SDK docs.</p>
+    <pre class="code" data-label="Terminal"><code>temporal server start-dev</code></pre>
+    <div class="cta" style="margin-top:16px"><a class="btn pri" href="https://learn.temporal.io" target="_blank" rel="noopener">Free courses at learn.temporal.io</a><a class="btn" href="https://docs.temporal.io" target="_blank" rel="noopener">Docs at docs.temporal.io</a></div>
+  </div>
+</section>
+
+<style>
+.foot{padding:28px var(--g) 40px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+.foot p{max-width:80ch;margin:0}
+.cw{position:relative}
+.chd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.chd button{min-height:36px;padding:4px 12px;border-radius:999px;border:2px solid var(--rule);background:var(--bg);font-weight:700;font-size:13px;color:var(--ink)}
+.code{background:var(--panel);border-radius:14px;padding:16px 18px;margin:0}
+.code .k{color:var(--blue);font-weight:600}.code .s{color:light-dark(#b3261e,#ff8f80)}.code .c{color:var(--mute);font-style:italic}.code .d{color:light-dark(#00804a,#3fd08f)}
+.verdict .code{background:var(--bg)}
+</style>
+<footer class="foot"><p>It will finish: an interactive guide to when Temporal fits and how its primitives work. Sam’s order and every number in the demos are made up. Code samples use the Python SDK; every Temporal SDK has the same primitives.</p></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- code blocks ---------- */
+const KRE=/(#[^\n]*)|(f?"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(@[\w.]+)|\b(from|import|with|as|class|def|async|await|return|if|elif|else|try|except|raise|for|in|lambda|not|is|None|True|False|and|or)\b/g;
+function hl(src){let o='',last=0,m;KRE.lastIndex=0;while((m=KRE.exec(src))){o+=esc(src.slice(last,m.index));const c=m[1]?'c':m[2]?'s':m[3]?'d':'k';o+=`<span class="${c}">${esc(m[0])}</span>`;last=KRE.lastIndex}return o+esc(src.slice(last))}
+function wrapCode(pre){const w=document.createElement('div');w.className='cw';const h=document.createElement('div');h.className='chd';const l=document.createElement('span');l.textContent=pre.dataset.label||'';const b=document.createElement('button');b.type='button';b.textContent='Copy';
+ b.addEventListener('click',()=>{const t=pre.querySelector('code').textContent;try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select and copy'})}catch(e){b.textContent='Select and copy'}});
+ h.append(l,b);pre.parentNode.insertBefore(w,pre);w.append(h,pre)}
+$$('pre.code').forEach(p=>{if(p.hasAttribute('data-hl')){const c=p.querySelector('code');c.innerHTML=hl(c.textContent)}wrapCode(p)});
+
+/* ---------- hero map ---------- */
+const hero=$('#heroMap');
+function drawHero(){const W=hero.clientWidth,H=hero.clientHeight;if(!W)return;const n=W<600,p=n?16:Math.max(28,W*.05);
+ const y1=H*.24,y2=H*.76,ym=H*.5,g=8,pw1=118,pw2=180;
+ const mid=Math.max(p+pw2+90,W*.3),xa=n?p+pw2+22:mid+95,b1=(ym-g)-y1,b2=y2-(ym+g),xm=xa+Math.max(b1,b2),xi=n?W-58:xm+(W-xm)*.32;
+ const pill=(x,y,w,t,c)=>`<g class="pill ${c}"><rect x="${x}" y="${y-17}" width="${w}" height="34" rx="17"/><text x="${x+w/2}" y="${y+5}" text-anchor="middle">${t}</text></g>`;
+ const lbl=(x,y,t,a,c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${t}</text>`;
+ const sta=(x,y)=>`<circle class="sta" cx="${x}" cy="${y}" r="10"/>`;
+ let s=`<path class="lw" d="M0 ${y1}H${xa}L${xa+b1} ${ym-g}H${W}"/><path class="ld" d="M0 ${y2}H${xa}L${xa+b2} ${ym+g}H${W}"/>`;
+ if(!n){s+=sta(mid,y1)+lbl(mid,y1-26,'Steps, branches, waits','middle')+sta(mid,y2)+lbl(mid,y2+38,'Survives crashes and restarts','middle');
+  const xe=W-p-14;s+=`<rect class="ix" x="${xe-12}" y="${ym-g-12}" width="24" height="${2*g+24}" rx="12"/>`+lbl(W-p,ym-g-26,'Guaranteed to finish','end')}
+ s+=pill(p,y1,pw1,'Workflows','w')+pill(p,y2,pw2,'Durable execution','d');
+ s+=`<rect class="ix" x="${xi-18}" y="${ym-g-18}" width="36" height="${2*g+36}" rx="18"/>`;
+ s+=lbl(n?W-p:xi,ym+g+46,'Temporal',n?'end':'middle','big')+lbl(n?W-p:xi,ym+g+67,'durable workflows',n?'end':'middle');
+ hero.innerHTML=s}
+const heroRO=new ResizeObserver(drawHero);heroRO.observe(hero);
+
+/* ---------- fit check ---------- */
+const QS={
+ finish:{t:'Does this work have to finish, even if the machine running it dies?',h:'And would anyone notice if it silently didn’t? If not, you probably don’t need Temporal.',o:[['yes','Yes, it has to finish'],['no','No, losing a run now and then is fine']]},
+ middle:{t:'Does it have a middle worth remembering?',h:'Progress made so far, a wait, a decision that depends on earlier steps, or something to undo.',o:[['yes','Yes, it has a middle'],['no','No, it’s one piece of work']]},
+ retry:{t:'Is it one unit of work you can safely retry from scratch?',h:'Idempotent or deduplicated by ID, and cheap to redo.',o:[['yes','Yes, rerunning it is safe and cheap'],['no','No, redoing it is costly or harmful']]}};
+const WFH=[
+ {id:'w1',t:'Losing progress is costly or wrong',d:'If it fails at step 4, redoing steps 1–3 wastes money or time (LLM calls, long compute) or causes harm (double charges, duplicate resources).'},
+ {id:'w2',t:'It waits in the middle',d:'Between steps it waits, and what happens next depends on what came before. It waits on:',sub:[['wp','a person'],['we','an external event'],['wt','a long timer']]},
+ {id:'w3',t:'Failure has to be unwound',d:'A late failure means undoing earlier steps in other systems: refund, release, deprovision.'},
+ {id:'w4',t:'People or systems talk to it while it runs',d:'It accepts input, reports status, or changes course mid-flight.'},
+ {id:'w5',t:'The alternative is homegrown plumbing',d:'Status columns, retry tables, cron sweepers, dead-letter queues and a runbook for stuck jobs.'},
+ {id:'w6',t:'“Where is #123?” needs an exact answer',d:'Each run maps to a business entity, people need to see which step it’s on, and there should never be two running for the same thing.'}];
+const WR={w1:'Losing progress is costly. A Workflow resumes from the last finished step instead of starting over.',wp:'It waits on a person. A signal plus a timeout gives you approvals with escalation.',we:'It waits on an external event. A signal wakes the workflow when the callback lands.',wt:'It waits on a long timer. Durable timers sleep for days or months with no worker busy.',w3:'Failure has to be unwound. Undo steps run in reverse as retried, crash-safe activities.',w4:'People and systems talk to it mid-flight: signals push data in, queries read status, updates change course and answer back.',w5:'It replaces homegrown plumbing: status columns, retry tables, cron sweepers and dead-letter queues.',w6:'Use the business ID as the Workflow ID: one open run per entity, and queries show the exact step.'};
+const SAH=[
+ {id:'s1',t:'It’s one thing from the business’s point of view',d:'Send this email, run this inference, render this report, call this flaky API, process this file.',r:'It’s one thing to the business, so there’s no orchestration to pay for.'},
+ {id:'s2',t:'Retrying the whole thing is safe and affordable',d:'It’s idempotent, or deduplicated by ID, and redoing it is cheap.',r:'Retrying it whole is safe, so a retry policy is all the recovery it needs.'},
+ {id:'s3',t:'It must not be silently dropped',d:'It needs automatic retries, timeouts and heartbeats, not best effort.',r:'It must not be dropped: retries, timeouts and heartbeats are built in.'},
+ {id:'s4',t:'Someone tracks it by ID',d:'Is it done, what did it return, why did it fail, can I cancel it?',r:'Someone tracks it: get its result, describe, cancel or terminate it by Activity ID.'},
+ {id:'s5',t:'You’d otherwise reach for a job queue plus add-ons',d:'Celery, Sidekiq, BullMQ or SQS workers, plus your own retry, dedupe and status tracking.',r:'It replaces a job queue plus homemade retry, dedupe and status tracking.'}];
+const SAX=[
+ {id:'b1',t:'Your code starts B when A finishes, or polls A',d:'That’s a Workflow written by hand.',r:'Your code chains or polls jobs. That’s a Workflow you’d be writing by hand.'},
+ {id:'b2',t:'It waits for a person, an event or a timer',d:'Waiting in the middle needs a Workflow.',r:'It waits in the middle, which a single job can’t do durably.'},
+ {id:'b4',t:'A failure must undo something elsewhere',d:'Compensation is modelled in a Workflow.',r:'A failure must undo work elsewhere, and compensation lives in a Workflow.'}];
+const ADD=[
+ {id:'x1',t:'It repeats on a calendar or interval',d:'Nightly reconciliation, monthly billing, a periodic partner sync.',r:'It repeats: a Schedule starts each run, with pause, backfill and overlap policies.'},
+ {id:'x2',t:'It should begin once, later',d:'Start a report in 30 minutes, or a maintenance job tonight.',r:'It starts once, later: with Start Delay nothing has to stay alive or keep a table of pending starts.'},
+ {id:'x3',t:'Other teams or non-Temporal apps need to call it',d:'Through a stable contract, without knowing your Workflow types, task queues or namespace.',r:'Other callers need it: Nexus gives them a stable service contract.'}];
+const WFA=[
+ {id:'a1',t:'It’s really one activity inside a workflow',d:'You’re paying for orchestration you don’t use. Split it into meaningful steps, or use a Standalone Activity.'},
+ {id:'a2',t:'One workflow per record in a stream or batch',d:'If the records have no middle, orchestrate the pipeline (batches, checkpoints, backfills), not each event.'},
+ {id:'a3',t:'The caller waits for a reply and already handles failure',d:'Temporal adds latency here without adding safety. Put it behind the request instead.'},
+ {id:'a4',t:'Workflow state doubles as the database',d:'Workflows hold the state of work in progress. Business records and analytics belong in your datastore; keep long-lived workflows bounded with Continue-As-New.'},
+ {id:'a5',t:'Large files or payloads flow through the workflow',d:'Pass references (object keys, IDs), not payloads. Temporal orchestrates the data movement; it isn’t the pipe.'}];
+const NONE=['The caller already retries, repeat processing is cheap, and nothing is left half-done on failure.','Losing the occasional unit of work is acceptable.','It’s a high-volume, single-action job with no need to cancel, reschedule or see individual items, and some loss is fine.','If that changes, come back. Homegrown retries, status tables and dead-letter queues are the sign.'];
+const PRE={
+ order:{l:'Order fulfillment',c:'OrderFulfillment',idp:'order',tq:'orders',a:{finish:'yes',middle:'yes',on:['w1','wp','we','wt','w3','w4','w6']}},
+ agent:{l:'AI agent with tools',c:'AgentRun',idp:'agent-run',tq:'agents',a:{finish:'yes',middle:'yes',on:['w1','wp','w4','w6']}},
+ recon:{l:'Nightly reconciliation',c:'NightlyReconciliation',idp:'recon',tq:'finance',a:{finish:'yes',middle:'yes',on:['w1','w5','x1','a5']}},
+ email:{l:'Welcome email',f:'send_welcome_email',key:'send-welcome-email:{user_id}',arg:'user_id',tq:'emails',a:{finish:'yes',middle:'no',retry:'yes',on:['s1','s2','s3','s4','s5']}},
+ quote:{l:'Shared pricing service',f:'calculate_quote',key:'calculate-quote:{request.id}',arg:'request',tq:'pricing',a:{finish:'yes',middle:'no',retry:'yes',on:['s1','s2','s3','x3']}},
+ clicks:{l:'Clickstream events',a:{finish:'no'}},
+ auto:{l:'Search autocomplete',a:{finish:'no'}}};
+const COL={ink:'var(--ink)',red:'var(--red)',amber:'var(--amber)',blue:'var(--blue)',green:'var(--green)'};
+let A={},cur=null;
+const on=id=>(A.on||[]).includes(id);
+function toggle(id){const s=new Set(A.on||[]);s.has(id)?s.delete(id):s.add(id);A.on=[...s]}
+function outcome(){if(!A.finish)return'start';if(A.finish==='no')return'none';if(!A.middle)return'pending';if(A.middle==='yes')return'wf';if(!A.retry)return'pending';if(A.retry==='no')return'wf';return SAX.some(x=>on(x.id))?'wf':'sa'}
+const how=()=>A.middle==='yes'?'middle':A.retry==='no'?'split':'flip';
+function eff(id){if(on(id))return true;const h=how();if(h==='split'&&id==='w1')return true;if(h==='flip')return(id==='w1'&&on('b1'))||(id==='we'&&on('b2'))||(id==='w3'&&on('b4'));return false}
+const hasH=x=>x.sub?x.sub.some(([id])=>on(id)):on(x.id);
+$('#presets').insertAdjacentHTML('beforeend',Object.entries(PRE).map(([k,p])=>`<button type="button" data-p="${k}" aria-pressed="false">${p.l}</button>`).join('')+'<button type="button" data-p="" aria-pressed="false">Clear</button>');
+const qBlock=id=>{const q=QS[id];return`<div class="q ${A[id]?'done':''}" role="group" aria-labelledby="ql-${id}"><p class="ql" id="ql-${id}">${q.t}</p><p class="hint">${q.h}</p><div class="opts">${q.o.map(([v,l])=>`<button type="button" class="opt" data-k="${id}" data-v="${v}" aria-pressed="${A[id]===v}">${l}</button>`).join('')}</div></div>`};
+const hmBtn=(h,c='')=>`<button type="button" class="hm ${c}" data-t="${h.id}" aria-pressed="${on(h.id)}"><span class="bx"></span><span><b>${h.t}</b><small>${h.d}</small></span></button>`;
+const hmWf=h=>h.sub?`<div class="hm ${hasH(h)?'on':''}"><span class="bx"></span><span><b>${h.t}</b><small>${h.d}</small><span class="opts">${h.sub.map(([id,l])=>`<button type="button" class="opt" data-t="${id}" aria-pressed="${on(id)}">${l}</button>`).join('')}</span></span></div>`:hmBtn(h);
+const group=(t,hint,items,done)=>`<div class="q ${done?'done':''}" role="group"><p class="ql">${t}</p>${hint?`<p class="hint">${hint}</p>`:''}<div class="hms">${items}</div></div>`;
+function renderQs(o){const sa=A.finish==='yes'&&A.middle==='no'&&A.retry==='yes';let s=qBlock('finish');
+ if(A.finish==='yes')s+=qBlock('middle');
+ if(A.finish==='yes'&&A.middle==='no')s+=qBlock('retry');
+ if(sa)s+=group('Which hallmarks does it have?','Any of the first three are usually enough on their own.',SAH.map(h=>hmBtn(h)).join(''),SAH.some(hasH))+group('Any of these true? Then it’s a Workflow after all.','',SAX.map(h=>hmBtn(h,'wn')).join(''),SAX.some(hasH));
+ if(o==='wf'&&!sa)s+=group('Which hallmarks does it have?','Any of the first four are usually enough on their own.',WFH.map(hmWf).join(''),WFH.some(hasH));
+ if(o==='wf'||o==='sa')s+=group('Anything else true?','',ADD.map(h=>hmBtn(h)).join(''),ADD.some(hasH));
+ if(o==='wf')s+=group('Is any of this part of the plan?','The common Workflow anti-patterns.',WFA.map(h=>hmBtn(h,'wn')).join(''),WFA.some(hasH));
+ $('#qs').innerHTML=s}
+function renderPath(o){const f=A.finish,m=A.middle,r=A.retry,y=f==='yes',n=y&&m==='no',flip=o==='wf'&&n&&r==='yes',fin=n&&(r==='no'||flip);
+ const row=(q,reached,at,down,exit,k,l)=>`<div class="pr ${reached?'r':''} ${at?'at':''} ${down?'dn':''}"><i class="pd"></i><span class="pq">${q}</span><span class="px k-${k} ${exit?'on':''}"><b></b><em>${l}</em></span></div>`;
+ $('#path').innerHTML=row('Must it finish?',1,!!f,y,f==='no','no','Not Temporal')+row('Has a middle?',y,y&&!!m,n,y&&m==='yes','wf','Workflow')+row('Retry from scratch?',n,n&&!!r,fin,o==='sa','sa','Standalone Activity')+
+  `<div class="pr last ${fin?'r at':''}"><i class="pd"></i><span class="px k-wf ${fin?'on':''}"><em>${flip?'Workflow after all':'Workflow, in steps'}</em></span><span></span></div>`}
+const VT={start:['Start with the first question','Everything else depends on whether the work has to finish.'],pending:['Keep going','One more answer decides between a Workflow and a Standalone Activity.'],
+ none:['You probably don’t need Temporal','Temporal earns its keep when work has to finish and someone would notice if it didn’t.'],
+ wf:['Use a Workflow','The work has a middle worth remembering: a multi-step process whose progress, waits and decisions must survive failures, so it resumes or unwinds instead of starting over or getting stuck.'],
+ sa:['Use a Standalone Activity','One unit of work that must reliably complete, with retries, timeouts, deduplication and visibility. Think durable job, not process.']};
+function reasons(o){if(o==='none')return NONE.map(t=>['ink',t]);const r=[];if(o!=='wf'&&o!=='sa')return r;
+ r.push(['ink','It has to finish, and someone would notice if it didn’t. That’s the first test.']);
+ if(o==='wf'){const h=how();if(h==='middle')r.push(['ink','It has a middle worth remembering, so its progress, waits and decisions must survive failures.']);
+  if(h==='split')r.push(['ink','Redoing it from scratch is costly or harmful. As Workflow steps, finished work is never repeated.']);
+  if(h==='flip')SAX.filter(x=>on(x.id)).forEach(x=>r.push(['red',x.r]));
+  [['w1','ink'],['wp','blue'],['we','blue'],['wt','amber'],['w3','ink'],['w4','green'],['w5','ink'],['w6','green']].forEach(([id,c])=>{if(on(id))r.push([c,WR[id]])})}
+ if(o==='sa'){r.push(['red','It’s one retryable unit with no middle: a durable job, not a process.']);SAH.filter(x=>on(x.id)).forEach(x=>r.push(['red',x.r]))}
+ ADD.filter(x=>on(x.id)).forEach(x=>r.push(['amber',x.r]));return r}
+function chips(o){const c=[];if(o==='wf'){c.push(['ink','Durable execution','#durable'],['red','Activities','#activities']);
+  if(eff('wt')||eff('wp'))c.push(['amber','Timers','#timers']);if(eff('we'))c.push(['blue','Signals','#signals']);if(eff('wp'))c.push(['blue','Human in the loop','#humans']);
+  if(eff('w4')||eff('w6'))c.push(['green','Queries and updates','#updates']);if(eff('w3'))c.push(['ink','Compensation','#saga']);if(on('a4'))c.push(['ink','Continue-as-new','#route'])}
+ if(o==='sa')c.push(['red','Standalone Activities','#standalone'],['red','Retry policies','#activities']);
+ if(o==='wf'||o==='sa'){if(on('x1'))c.push(['amber','Schedules','#later']);if(on('x2'))c.push(['amber','Start Delay','#later']);if(on('x3'))c.push(['ink','Nexus','#later'])}return c}
+function sketch(o){const P=cur?PRE[cur]:{};
+ if(o==='sa'){const f=P.f||'do_the_job',k=P.key||'do-the-job:{job_id}',L=['from datetime import timedelta','','# The same activity code a workflow would use, started from your app.','# Standalone Activities are in Public Preview.','handle = await client.start_activity(',`    ${f},`,`    args=[${P.arg||'job_id'}],`,`    id=f"${k}",  # business ID: addressable, deduplicated`,`    task_queue="${P.tq||'jobs'}",`,'    start_to_close_timeout=timedelta(minutes=5),',')'];
+  if(on('s4'))L.push('','# Anyone can check on it later by ID',`handle = client.get_activity_handle(activity_id=f"${k}")`,'result = await handle.result()');
+  if(on('x1'))L.push('','# Recurring? Schedules start a Workflow on each run: docs.temporal.io/schedule');
+  if(on('x3'))L.push('','# Offer it to other teams as a Nexus operation: docs.temporal.io/nexus');return L.join('\n')}
+ if(o!=='wf')return'';
+ const name=P.c||'MyWorkflow',I='        ',saga=eff('w3'),wp=eff('wp'),we=eff('we'),wt=eff('wt'),talk=eff('w4'),track=eff('w6')||talk,act=f=>`await workflow.execute_activity(${f}, job, start_to_close_timeout=MIN)`;
+ const L=['import asyncio','from datetime import timedelta','from temporalio import workflow'];if(saga)L.push('from temporalio.exceptions import ActivityError');
+ L.push('','MIN = timedelta(minutes=1)','','@workflow.defn',`class ${name}:`,'    def __init__(self) -> None:','        self.status = "started"');
+ if(wp)L.push('        self.decision: str | None = None');if(we)L.push('        self.event_received = False');if(talk)L.push('        self.details: dict = {}');
+ L.push('','    @workflow.run','    async def run(self, job: Job) -> str:');
+ const B=[];if(saga)B.push('undo.append(undo_first_step)');B.push(act('first_step'));if(saga)B.push('undo.append(undo_second_step)');B.push(act('second_step'));
+ if(we)B.push('','# Wait for the other system; your webhook handler sends the signal','await workflow.wait_condition(lambda: self.event_received)');
+ if(wp)B.push('','# Wait for a person; escalate after two days','try:','    await workflow.wait_condition(','        lambda: self.decision is not None, timeout=timedelta(days=2))','except asyncio.TimeoutError:','    '+act('escalate'));
+ if(wt)B.push('','# Durable timer: no worker is busy while this waits','await workflow.sleep(timedelta(days=30))');
+ B.push('',act('final_step'));
+ if(saga){L.push(I+'undo = []',I+'try:');B.forEach(l=>L.push(l?I+'    '+l:''));L.push(I+'except ActivityError:',I+'    for step in reversed(undo):',I+'        await workflow.execute_activity(step, job, start_to_close_timeout=MIN)',I+'    raise')}else B.forEach(l=>L.push(l?I+l:''));
+ if(on('a4'))L.push('',I+'# Long-lived? workflow.continue_as_new(...) keeps history bounded');
+ L.push('',I+'self.status = "done"',I+'return self.status');
+ if(we)L.push('','    @workflow.signal','    def external_event(self) -> None:','        self.event_received = True');
+ if(wp)L.push('','    @workflow.signal','    def decide(self, decision: str) -> None:','        self.decision = decision');
+ if(track)L.push('','    @workflow.query','    def get_status(self) -> str:','        return self.status');
+ if(talk)L.push('','    @workflow.update','    def change(self, details: dict) -> str:','        self.details.update(details)','        return "changed"','','    @change.validator','    def check_change(self, details: dict) -> None:','        if self.status == "done":','            raise ValueError("Too late to change")');
+ if(eff('w6'))L.push('','# Start it with the business ID: one open run per entity',`# await client.start_workflow(${name}.run, job, id=f"${P.idp||'job'}-{job.id}", task_queue="${P.tq||'work'}")`);
+ if(on('x1'))L.push('','# Run it on a Schedule: client.create_schedule(...) with ScheduleActionStartWorkflow');
+ if(on('x2'))L.push('','# Start it later: client.start_workflow(..., start_delay=timedelta(minutes=30))');
+ if(on('x3'))L.push('','# Offer it to other teams as a Nexus operation: docs.temporal.io/nexus');
+ return L.join('\n')}
+function update(){const o=outcome();renderQs(o);renderPath(o);
+ $$('#presets button').forEach(b=>b.setAttribute('aria-pressed',!!cur&&b.dataset.p===cur));
+ $('#presetNote').textContent=cur?`Showing example answers for: ${PRE[cur].l.toLowerCase()}. Change any of them.`:'';
+ let [lab,txt]=VT[o];const h=o==='wf'?how():'';
+ if(h==='split'){lab='Use a Workflow, in steps';txt='Redoing it from scratch is costly, so give it a middle: split it into steps, and finished work is never repeated.'}
+ if(h==='flip'){lab='A Workflow after all';txt='It looked like a single job, but it chains, waits or has to undo things. That’s a process, and processes are Workflows.'}
+ $('#vLabel').textContent=lab;$('#vbLabel').textContent=lab;$('#vText').textContent=txt;
+ let cnt='';if(o==='wf'&&h!=='flip'){const n=WFH.filter(hasH).length,first=WFH.slice(0,4).some(hasH);cnt=n?`${n} of 6 hallmarks. ${first?'Any of the first four is usually enough on its own.':'None of the first four yet, so check it isn’t really a single job.'}`:'Tick the hallmarks that apply.'}
+ if(o==='sa'){const n=SAH.filter(hasH).length;cnt=n?`${n} of 5 hallmarks. Any of the first three is usually enough on its own.`:'Tick the hallmarks that apply.'}
+ $('#vCount').textContent=cnt;
+ const r=reasons(o);$('#vWhyW').hidden=!r.length;$('#vWhyH').textContent=o==='none'?'Reach for something else when':'Why';
+ $('#vWhy').innerHTML=r.map(([c,t])=>`<li><i style="--c:${COL[c]}"></i><span>${esc(t)}</span></li>`).join('');
+ const w=o==='wf'?WFA.filter(x=>on(x.id)):[];$('#vWarnW').hidden=!w.length;$('#vWarn').innerHTML=w.map(x=>`<li><b>${esc(x.t)}.</b> ${esc(x.d)}</li>`).join('');
+ const c=chips(o);$('#vChipW').hidden=!c.length;$('#vChips').innerHTML=c.map(([k,t,hh])=>`<a class="chip ${k==='amber'?'dk':k==='ink'?'inv':''}" style="--c:${COL[k]}" href="${hh}">${esc(t)}</a>`).join('');
+ $('#vCodeW').hidden=!(o==='wf'||o==='sa');$('#vCode code').innerHTML=hl(sketch(o));
+ try{localStorage.setItem('iwf-fit2',JSON.stringify({A,cur}))}catch(e){}}
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;A=k?JSON.parse(JSON.stringify(PRE[k].a)):{};cur=k||null;update()});
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let sel;
+ if(b.dataset.k){A[b.dataset.k]=b.dataset.v;sel=`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`}else if(b.dataset.t){toggle(b.dataset.t);sel=`[data-t="${b.dataset.t}"]`}else return;
+ cur=null;update();const nb=$('#qs '+sel);if(nb)nb.focus({preventScroll:true})});
+{let saved=null;try{saved=JSON.parse(localStorage.getItem('iwf-fit2')||'null')}catch(e){}
+ if(saved&&saved.A&&saved.A.finish){A=saved.A;if(!Array.isArray(A.on))A.on=[];cur=saved.cur&&PRE[saved.cur]?saved.cur:null}else{A=JSON.parse(JSON.stringify(PRE.order.a));cur='order'}update()}
+
+/* ---------- durable execution demo ---------- */
+const STEPS=[['Charge $1,200','charge_card','ch_3QxT9'],['Reserve the bike','reserve_stock','bike A-114'],['Book a courier','book_courier','pickup 2:30pm'],['Email the receipt','send_receipt','sent']];
+const SM=RM?700:1500,WN='ABCDEFGH';
+function lane(id){const r=$('#'+id),list=r.querySelector('.track'),wk=r.querySelector('.wk'),say=r.querySelector('.say');
+ list.innerHTML=STEPS.map(s=>`<li class="st"><span class="dot"></span><span class="nm">${s[0]}</span><span class="tag"></span></li>`).join('');const it=[...list.children];
+ return{clear(){it.forEach(li=>{li.className='st';li.querySelector('.tag').textContent=''})},mark(i,c,t=''){it[i].className='st '+c;it[i].querySelector('.tag').textContent=t},
+  worker(n){wk.textContent='Worker '+WN[n%8];wk.classList.remove('down')},down(n){wk.textContent='Worker '+WN[n%8]+' crashed';wk.classList.add('down')},say(t){say.textContent=t}}}
+const LP=lane('laneP'),LT=lane('laneT'),hist=$('#hist');
+const D={gen:0,crash:{P:0,T:0},busy:{P:0,T:0},running:0,eid:0};
+async function work(ms,k,g){D.busy[k]=1;const end=performance.now()+ms;while(performance.now()<end){await wait(50);if(g!==D.gen){D.busy[k]=0;return'stop'}if(D.crash[k]){D.crash[k]=0;D.busy[k]=0;return'crash'}}D.busy[k]=0;return'ok'}
+function ev(name,detail,i){const li=document.createElement('li');li.innerHTML=`<span>${++D.eid}</span><span><b>${esc(name)}</b>${detail?`<small>${esc(detail)}</small>`:''}</span>`;if(i!==undefined)li.dataset.i=i;hist.append(li);hist.scrollTop=hist.scrollHeight}
+function hnote(t){const li=document.createElement('li');li.className='note';li.textContent=t;hist.append(li);hist.scrollTop=hist.scrollHeight}
+function flash(i){const li=hist.querySelector(`li[data-i="${i}"]`);if(li){li.classList.add('fl');setTimeout(()=>li.classList.remove('fl'),700)}}
+async function runPlain(g){let charges=0,w=0,i=0,crashed=0;LP.clear();LP.worker(0);LP.say('Running on worker A.');
+ while(i<STEPS.length){LP.mark(i,'active');const r=await work(SM,'P',g);if(r==='stop')return;
+  if(r==='crash'){crashed++;LP.mark(i,'crashed','crashed here');LP.down(w);LP.say(`Worker ${WN[w]} crashed during “${STEPS[i][0]}”. The queue retries the job from the top.`);await wait(1500);if(g!==D.gen)return;w++;LP.clear();if(charges)LP.mark(0,'bad','charged once already');LP.worker(w);i=0;continue}
+  if(i===0){charges++;charges>1?LP.mark(0,'bad','charged twice'):LP.mark(0,'done')}else LP.mark(i,'done');i++}
+ LP.say(charges>1?`Done, but Sam paid $${(1200*charges).toLocaleString('en-US')}. Steps that had already finished ran again.`:crashed?'Done. Lucky: the crash hit before anything with side effects had finished.':'Done. No crash this time, so no harm done.')}
+async function runTemporal(g){let w=0,att=1,i=0;const sch=[];LT.clear();LT.worker(0);LT.say('Running on worker A.');hist.innerHTML='';D.eid=0;ev('WorkflowExecutionStarted','order-1042');
+ while(i<STEPS.length){if(!sch[i]){ev('ActivityTaskScheduled',STEPS[i][1]);sch[i]=1}LT.mark(i,'active',att>1?`attempt ${att}`:'');const r=await work(SM,'T',g);if(r==='stop')return;
+  if(r==='crash'){LT.mark(i,'crashed','crashed here');LT.down(w);hnote(`Worker ${WN[w]} lost. Not an event: the activity attempt times out and is retried.`);LT.say(`Worker ${WN[w]} crashed. The history is safe on the Temporal Service.`);await wait(1000);if(g!==D.gen)return;
+   w++;LT.worker(w);LT.say(`Worker ${WN[w]} picks up the workflow and replays its history…`);for(let j=0;j<i;j++){LT.mark(j,'replay','from history');flash(j);await wait(RM?150:420);if(g!==D.gen)return}
+   att++;LT.say(`…skips what already finished and retries “${STEPS[i][0]}” (attempt ${att}).`);await wait(600);if(g!==D.gen)return;continue}
+  ev('ActivityTaskStarted',`${STEPS[i][1]}, attempt ${att}`);ev('ActivityTaskCompleted',`${STEPS[i][1]} → ${STEPS[i][2]}`,i);LT.mark(i,'done',att>1?`done on attempt ${att}`:'');att=1;i++}
+ ev('WorkflowExecutionCompleted','"done"');LT.say(w?'Done. Finished steps were never re-run, and Sam paid $1,200 once.':'Done. Now run it again and crash it.')}
+function startDemo(auto){const g=++D.gen;D.crash={P:0,T:0};D.running=1;$('#dCrash').disabled=false;$('#dRun').textContent='Run it again';$('#dNote').textContent=auto?'Autoplay: we’ll crash it during “Book a courier”.':'';
+ Promise.all([runPlain(g),runTemporal(g)]).then(()=>{if(g===D.gen){D.running=0;$('#dCrash').disabled=true}});
+ if(auto)setTimeout(()=>{if(g===D.gen)crash()},SM*2+SM*.45)}
+function crash(){if(!D.running)return;if(D.busy.P)D.crash.P=1;if(D.busy.T)D.crash.T=1}
+$('#dRun').addEventListener('click',()=>startDemo(false));$('#dCrash').addEventListener('click',crash);
+
+/* ---------- activities ---------- */
+const SORT=[["if order.total > 1000:",'w','A decision on data the workflow already has. Same input, same answer on every replay.'],
+ ["stripe.PaymentIntent.create(amount=total)",'a','A network call that can time out or fail halfway. As an activity it’s retried for you and its result is recorded.'],
+ ["for item in order.items:",'w','Looping over data you already have is deterministic. Workflow code.'],
+ ['db.execute("UPDATE stock SET ...")','a','Databases are the outside world: they can be down, slow, or changed by someone else between runs.'],
+ ["reply = llm.chat(prompt)",'a','About as non-deterministic as it gets: the same prompt rarely gives the same answer twice.'],
+ ["total = sum(i.price for i in order.items)",'w','Pure arithmetic on inputs. Workflow code.'],
+ ["send_email(order.email, receipt)",'a','A side effect in someone’s inbox. Activity, ideally with an idempotency key.'],
+ ['open("/tmp/label.pdf").read()','a','Files differ between machines, and workers come and go. File I/O goes in an activity.']];
+let SA={0:'w'};
+function renderSort(){$('#sort').innerHTML=SORT.map(([c,a,why],i)=>{const p=SA[i],st=p?(p===a?'ok':'no'):'';return`<li class="${st}"><div class="srow"><code>${esc(c)}</code><div class="pick">${[['w','Workflow'],['a','Activity']].map(([v,l])=>`<button type="button" data-i="${i}" data-v="${v}" aria-pressed="${p===v}">${l}</button>`).join('')}</div></div>${p?`<p class="sw"><b>${p===a?'Right.':'Not quite.'}</b> ${esc(why)}</p>`:''}</li>`}).join('');
+ const n=Object.keys(SA).length,ok=Object.entries(SA).filter(([i,v])=>SORT[i][1]===v).length;$('#sScore').innerHTML=n===SORT.length?`<b>${ok} of ${SORT.length} right.</b> Rule of thumb: if it leaves the process, it’s an activity.`:`${n} of ${SORT.length} sorted, ${ok} right so far.`}
+$('#sort').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SA[b.dataset.i]=b.dataset.v;renderSort()});
+$('#sReset').addEventListener('click',()=>{SA={0:'w'};renderSort()});renderSort();
+const rate=$('#rate');let rgen=0;
+const fmt=t=>t<60?`${t}s`:`${Math.floor(t/60)}m ${t%60}s`;
+rate.addEventListener('input',()=>$('#rateV').textContent=rate.value+'% of calls');
+function showAttempts(seq,done){$('#att').innerHTML=seq.map(x=>x.w?`<span class="w">wait ${fmt(x.w)}</span>`:`<span class="${x.ok?'s':'f'}">Attempt ${x.n} ${x.ok?'✓':'✕'}</span>`).join('');
+ if(!done)return;const last=seq[seq.length-1],t=seq.filter(x=>x.w).reduce((a,x)=>a+x.w,0);
+ $('#rSum').textContent=last.ok?(last.n===1?'Worked first time. No retry needed.':`Succeeded on attempt ${last.n}, after ${fmt(t)} of backoff. The workflow saw one call and one result.`):`Still failing after ${last.n} attempts and ${fmt(t)}. The default policy keeps going, so set maximum_attempts or a schedule-to-close timeout when “forever” is too long.`}
+async function callFlaky(){const g=++rgen,p=+rate.value/100,seq=[];$('#rSum').textContent='';
+ for(let i=0;i<10;i++){const ok=Math.random()>=p;seq.push({n:i+1,ok});showAttempts(seq,ok);if(ok)return;if(i===9)break;seq.push({w:Math.min(100,2**i)});showAttempts(seq,false);await wait(RM?60:320);if(g!==rgen)return}
+ showAttempts(seq,true)}
+$('#rCall').addEventListener('click',callFlaky);
+showAttempts([{n:1,ok:0},{w:1},{n:2,ok:0},{w:2},{n:3,ok:1}],true);$('#rSum').textContent='Example run: '+$('#rSum').textContent;
+
+/* ---------- timers ---------- */
+const DUR=[['10 seconds','seconds=10',10,'s'],['3 days','days=3',3,'d'],['30 days','days=30',30,'d'],['1 year','days=365',365,'d']];
+const T={d:2,t0:0,total:RM?3000:9000,workers:3,ver:1,fired:0,waiting:0,raf:0,gen:0};
+$('#durs').innerHTML=DUR.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===T.d}">${d[0]}</button>`).join('');
+function tcode(){$('#tCode code').innerHTML=hl(`await workflow.execute_activity(send_receipt, order, start_to_close_timeout=MIN)\n\n# One line. Nothing is running while it waits.\nawait workflow.sleep(timedelta(${DUR[T.d][1]}))\n\nawait workflow.execute_activity(ask_for_review, order, start_to_close_timeout=MIN)`)}
+function fleet(){$('#fleet').innerHTML=T.workers?Array.from({length:T.workers},(_, i)=>`<div class="wb" id="wb${i}">Worker ${i+1}<small>code v${T.ver}</small></div>`).join(''):'<div class="none">No workers running</div>';
+ $('#tScale').textContent=T.workers?'Scale to zero':'Scale back up';$('#tDeploy').disabled=!T.workers}
+function tlog(name,detail,k){const li=document.createElement('li');if(k)li.className='k';li.innerHTML=`<b>${esc(name)}</b> <span>${esc(detail)}</span>`;$('#tlog').append(li)}
+function tlab(f){const [, , n,u]=DUR[T.d];return u==='s'?`${Math.min(n,Math.floor(f*n))} of ${n} seconds`:`Day ${Math.min(n,Math.floor(f*n)+1)} of ${n}`}
+function resume(){T.waiting=0;tlog('Worker 1','replays history, then runs ask_for_review()');tlog('Done','the review request goes out',1)}
+function tick(){const f=Math.min(1,(performance.now()-T.t0)/T.total);$('#tFill').style.width=(f*100)+'%';$('#tLab').textContent=f>=1?`${tlab(1)}: fired`:tlab(f);
+ if(f>=1&&!T.fired){T.fired=1;tlog('TimerFired',`after ${DUR[T.d][0]}`,1);if(T.workers)resume();else{T.waiting=1;tlog('Waiting','the next step sits on the task queue until a worker polls')}}
+ if(f<1)T.raf=requestAnimationFrame(tick)}
+function startTimer(){cancelAnimationFrame(T.raf);T.t0=performance.now();T.fired=0;T.waiting=0;$('#tlog').innerHTML='';tlog('TimerStarted',`fires in ${DUR[T.d][0]}`,1);tcode();T.raf=requestAnimationFrame(tick)}
+$('#durs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T.d=+b.dataset.i;$$('#durs button').forEach(x=>x.setAttribute('aria-pressed',x===b));startTimer()});
+$('#tDeploy').addEventListener('click',()=>{if(!T.workers)return;$$('.wb').forEach(x=>x.classList.add('rs'));$('#tDeploy').disabled=true;setTimeout(()=>{T.ver++;fleet();tlog('Deployed',`v${T.ver} rolled out, every worker restarted; the timer didn’t notice`)},800)});
+$('#tScale').addEventListener('click',()=>{if(T.workers){T.workers=0;fleet();tlog('Scaled to zero','no workers at all; the timer keeps counting')}else{T.workers=3;fleet();tlog('Scaled up','3 workers polling again');if(T.waiting)resume()}});
+$('#tRe').addEventListener('click',startTimer);
+fleet();tcode();$('#tLab').textContent=tlab(0);
+
+/* ---------- signals ---------- */
+const X=[16.667,50,83.333];
+const R={req:{f:0,t:2,l:'request_pickup()',e:'ActivityTaskScheduled',k:'a'},ack:{f:2,t:0,l:'“We’ll call your webhook”',e:'ActivityTaskCompleted',k:'a',p:1,d:1},
+ wait:{f:0,t:0,l:'waits for picked_up',e:'No worker is busy while it waits',k:'s',p:1},hook:{f:2,t:1,l:'POST /webhooks/courier',e:'Hours later',k:'h'},
+ sig:{f:1,t:0,l:'signal courier_picked_up',e:'WorkflowExecutionSignaled',k:'s'},go:{f:0,t:0,l:'resumes',e:'send_tracking_email() runs next',k:'h',p:1},
+ hookE:{f:2,t:1,l:'POST /webhooks/courier',e:'Seconds later, before the wait',k:'h'},sigE:{f:1,t:0,l:'signal courier_picked_up',e:'Recorded in history; the flag is set',k:'s'},
+ waitE:{f:0,t:0,l:'checks picked_up',e:'Already true: passes straight through',k:'s',p:1}};
+const SEQ={late:['req','ack','wait','hook','sig','go'],early:['req','ack','hookE','sigE','waitE','go']};
+const SAY={late:'The workflow parked on a condition for hours without holding a worker, then woke the moment the signal landed.',early:'The callback beat the workflow to it. The signal was recorded anyway, so when the workflow reached its wait, the flag was already set.'};
+let sgen=0;
+function renderSeq(mode){const rows=SEQ[mode].map(id=>{const r=R[id],a=X[r.f],b=X[r.t];let inner;
+  if(r.f===r.t)inner=`<span class="loop" style="left:${a}%"></span><span class="lab ${r.p?'p':''}" style="left:calc(${a}% + 18px)">${esc(r.l)}</span><span class="ev" style="left:calc(${a}% + 18px)">${esc(r.e)}</span>`;
+  else{const lo=Math.min(a,b),hi=Math.max(a,b),pos=Math.min(r.f,r.t)===0?`left:${lo}%`:`right:${100-hi}%`;inner=`<span class="bar ${b>a?'r':'l'} ${r.d?'dash':''}" style="left:${lo}%;width:${hi-lo}%"></span><span class="lab ${r.p?'p':''}" style="${pos}">${esc(r.l)}</span><span class="ev" style="${pos}">${esc(r.e)}</span>`}
+  return`<div class="row k-${r.k}">${inner}</div>`}).join('');
+ $('#seq').innerHTML=`<div class="heads"><span>Workflow</span><span>Your API</span><span>Courier</span></div>${X.map(x=>`<span class="life" style="left:${x}%"></span>`).join('')}${rows}`}
+async function playSeq(mode){const g=++sgen;renderSeq(mode);$('#sSay').textContent='';const rows=$$('#seq .row');
+ $('#sLate').classList.toggle('pri',mode==='late');$('#sEarly').classList.toggle('pri',mode==='early');
+ for(const r of rows){await wait(RM?120:850);if(g!==sgen)return;r.classList.add('on')}$('#sSay').textContent=SAY[mode]}
+$('#sLate').addEventListener('click',()=>playSeq('late'));$('#sEarly').addEventListener('click',()=>playSeq('early'));renderSeq('late');
+
+/* ---------- human in the loop ---------- */
+const fork=$('#forkMap'),HS={path:null,t0:0,raf:0,total:RM?3000:9000};
+function drawFork(){const W=fork.clientWidth,H=fork.clientHeight;if(!W)return;const n=W<520,p=n?8:16,ym=H/2,yt=H*(n?.3:.17),yb=H*(n?.7:.83),fx=n?W*.3:Math.max(p+150,W*.36),xe=W-p-14;
+ const br=(k,y)=>`<path class="${k} ${HS.path===k?'on':''}" d="M${fx} ${ym}${y===ym?'':`L${fx+Math.abs(y-ym)} ${y}`}H${xe}"/>`;
+ const lb=(x,y,t,a,c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${t}</text>`;
+ fork.innerHTML=`<path class="main" d="M0 ${ym}H${fx}"/>`+br('reject',ym)+br('approve',yt)+br('timeout',yb)+
+  `<circle cx="${fx}" cy="${ym}" r="13"/>`+[yt,ym,yb].map(y=>`<circle cx="${xe}" cy="${y}" r="10"/>`).join('')+
+  lb(p,ym+34,n?'Review':'Waiting for review','start','m')+lb(W-p,yt-20,'Approve: ship it','end')+lb(W-p,ym-20,'Reject: cancel','end')+lb(W-p,yb-20,'No answer: escalate','end')}
+const forkRO=new ResizeObserver(drawFork);forkRO.observe(fork);
+const HOUT={approve:'Approved. The signal set self.decision, wait_condition returned, and the order moves on to charging the card. WorkflowExecutionSignaled is in the history.',
+ reject:'Rejected. Same signal, different value: the workflow emails Sam about the cancellation and ends.',
+ timeout:'Nobody decided in time. The 48-hour timer won the race, asyncio.TimeoutError was raised, and the workflow paged the team lead. It keeps waiting for a decision, now with more people watching.'};
+function hchoose(k){if(HS.path)return;HS.path=k;cancelAnimationFrame(HS.raf);drawFork();$('#hOut').textContent=HOUT[k];$('#hA').disabled=$('#hR').disabled=true}
+function htick(){const f=Math.min(1,(performance.now()-HS.t0)/HS.total);$('#cdFill').style.width=((1-f)*100)+'%';$('#cdLab').textContent=f>=1?'Deadline passed':`${Math.ceil(48*(1-f))} hours left to decide`;if(f>=1)hchoose('timeout');else if(!HS.path)HS.raf=requestAnimationFrame(htick)}
+function hstart(){cancelAnimationFrame(HS.raf);HS.path=null;drawFork();$('#hA').disabled=$('#hR').disabled=false;$('#hOut').textContent='Waiting for a reviewer. Do nothing and watch the deadline win.';HS.t0=performance.now();HS.raf=requestAnimationFrame(htick)}
+$('#hA').addEventListener('click',()=>hchoose('approve'));$('#hR').addEventListener('click',()=>hchoose('reject'));$('#hS').addEventListener('click',hstart);
+
+/* ---------- updates and queries ---------- */
+const U0={status:'Waiting for courier',address:'88 Pine St',note:'None',events:14,picked:false};let U={...U0};
+function ucard(){$('#ucard').innerHTML=[['Workflow','order-1042'],['Status',U.status],['Ship to',U.address],['Gift note',U.note],['History','events: '+U.events]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}
+function feed(kind,col,call,resp,h){const li=document.createElement('li');li.innerHTML=`<span class="chip" style="--c:${col};min-height:24px;font-size:12px;padding:1px 9px">${kind}</span> <code>${esc(call)}</code> → ${esc(resp)}<span class="h">${esc(h)}</span>`;$('#feed').prepend(li);while($('#feed').children.length>4)$('#feed').lastElementChild.remove();ucard()}
+$('#uQ').addEventListener('click',()=>feed('Query','var(--green)','get_status()',`"${U.status}"`,'Read-only. Not written to history.'));
+$('#uS').addEventListener('click',()=>{U.note='Happy birthday!';U.events+=1;feed('Signal','var(--blue)','add_gift_note(…)','no reply, by design','+1 event: WorkflowExecutionSignaled')});
+$('#uU').addEventListener('click',()=>{if(U.picked)feed('Update','var(--green)','change_address("12 Elm St")','rejected: "Already picked up"','The validator said no, so nothing was written to history.');
+ else{U.address='12 Elm St';U.events+=2;feed('Update','var(--green)','change_address("12 Elm St")','"Address changed. Arrives Friday."','+2 events: UpdateAccepted, UpdateCompleted')}});
+$('#uP').addEventListener('click',()=>{if(U.picked)return;U.picked=true;U.status='Picked up, on its way';U.events+=1;feed('Signal','var(--blue)','courier_picked_up()','no reply','+1 event. Now try changing the address again.')});
+$('#uR').addEventListener('click',()=>{U={...U0};$('#feed').innerHTML='';ucard();feed('Query','var(--green)','get_status()','"Waiting for courier"','Read-only. Not written to history.')});
+ucard();feed('Query','var(--green)','get_status()','"Waiting for courier"','Read-only. Not written to history.');
+
+/* ---------- compensation ---------- */
+const SGS=[['Charge the card','Refund the card'],['Reserve the bike','Release the bike'],['Book a courier','']];
+$('#sgF').innerHTML=SGS.map(s=>`<li class="st"><span class="dot"></span><span class="nm">${s[0]}</span><span class="tag"></span></li>`).join('');
+$('#sgC').innerHTML=SGS.map(s=>`<li class="st ${s[1]?'':'blank'}"><span class="dot"></span><span class="nm">${s[1]||'none'}</span><span class="tag"></span></li>`).join('');
+const sgF=[...$('#sgF').children],sgC=[...$('#sgC').children];let sggen=0;
+const mk=(li,c,t='')=>{li.className='st '+c;li.querySelector('.tag').textContent=t};
+async function saga(f){const g=++sggen,T=RM?150:850;sgF.forEach(li=>mk(li,''));sgC.forEach((li,i)=>mk(li,SGS[i][1]?'':'blank'));
+ $$('#saga .ctl button').forEach(b=>b.classList.toggle('pri',+b.dataset.f===f));$('#sgSay').textContent='Running…';
+ for(let i=0;i<3;i++){mk(sgF[i],'active');await wait(T);if(g!==sggen)return;
+  if(i===f){mk(sgF[i],'bad','failed for good');$('#sgSay').textContent=`“${SGS[i][0]}” failed with a non-retryable error. Unwinding in reverse…`;await wait(T);if(g!==sggen)return;
+   for(let j=Math.min(i,1);j>=0;j--){mk(sgC[j],'active');await wait(T);if(g!==sggen)return;mk(sgC[j],'ud',j===i?'no-op':'done');if(j<i)mk(sgF[j],'undone','undone')}
+   $('#sgSay').textContent=f===2?'Unwound: the bike is back on the shelf and Sam is refunded. The workflow fails cleanly, with nothing left half-done.':'Unwound: the release ran as a harmless no-op, and Sam is refunded. Nothing is left half-done.';return}
+  mk(sgF[i],'done')}
+ $('#sgSay').textContent='All three steps succeeded, so there was nothing to undo.'}
+$$('#saga .ctl button').forEach(b=>b.addEventListener('click',()=>saga(+b.dataset.f)));
+
+/* ---------- whole route ---------- */
+const ANN=[['','import asyncio'],['','from datetime import timedelta'],['','from temporalio import workflow'],['',''],['','MIN = timedelta(minutes=1)'],['','# Activities (charge_card, ...) are plain functions marked @activity.defn'],['',''],
+ ['','@workflow.defn'],['','class OrderWorkflow:'],['','    def __init__(self) -> None:'],['','        self.status = "received"'],['','        self.decision: str | None = None'],['','        self.picked_up = False'],['',''],
+ ['','    @workflow.run'],['','    async def run(self, order: Order) -> str:'],['','        self.address = order.address'],
+ ['s','        if order.total > 1000:'],['s','            self.status = "in review"'],['s','            try:'],['s','                await workflow.wait_condition('],['s','                    lambda: self.decision is not None, timeout=timedelta(hours=48))'],['s','            except asyncio.TimeoutError:'],
+ ['a','                await workflow.execute_activity(page_team_lead, order, start_to_close_timeout=MIN)'],['s','                await workflow.wait_condition(lambda: self.decision is not None)'],['s','            if self.decision == "reject":'],
+ ['a','                await workflow.execute_activity(email_cancellation, order, start_to_close_timeout=MIN)'],['','                return "cancelled"'],['',''],
+ ['a','        await workflow.execute_activity(charge_card, order, start_to_close_timeout=MIN)'],['a','        await workflow.execute_activity(reserve_stock, order, start_to_close_timeout=MIN)'],
+ ['a','        await workflow.execute_activity(request_pickup, self.address, start_to_close_timeout=MIN)'],['','        self.status = "waiting for courier"'],['s','        await workflow.wait_condition(lambda: self.picked_up)'],
+ ['a','        await workflow.execute_activity(send_receipt, order, start_to_close_timeout=MIN)'],['t','        await workflow.sleep(timedelta(days=30))'],['a','        await workflow.execute_activity(ask_for_review, order, start_to_close_timeout=MIN)'],['','        return "done"'],['',''],
+ ['s','    @workflow.signal'],['s','    def decide(self, decision: str) -> None:'],['s','        self.decision = decision'],['',''],
+ ['s','    @workflow.signal'],['s','    def courier_picked_up(self) -> None:'],['s','        self.picked_up = True'],['s','        self.status = "on its way"'],['',''],
+ ['u','    @workflow.query'],['u','    def get_status(self) -> str:'],['u','        return self.status'],['',''],
+ ['u','    @workflow.update'],['u','    def change_address(self, address: str) -> str:'],['u','        self.address = address'],['u','        return "Address changed"'],['',''],
+ ['u','    @change_address.validator'],['u','    def check_address(self, address: str) -> None:'],['u','        if self.picked_up:'],['u','            raise ValueError("Already picked up")']];
+$('#annCode code').innerHTML=ANN.map(([t,l])=>`<span class="ln ${t?'t-'+t:''}">${hl(l)||' '}</span>`).join('');
+const CHEAT=[['Call an API, database, LLM or anything that can fail','Activity','Retried with backoff; the result is recorded once it succeeds'],
+ ['Run one job that must not be dropped','Standalone Activity','No workflow around it; tracked and deduplicated by ID'],
+ ['Wait minutes, days or months','Timer','Held by the Temporal Service, so no worker is busy'],
+ ['Wait for another system to call back','Signal','Recorded in history, even if it arrives early'],
+ ['Wait for a person, with a deadline','Signal + timeout','Escalate when the timer wins the race'],
+ ['Read live state','Query','Read-only, never written to history'],
+ ['Change a running workflow and get an answer','Update','A validator can reject the change before it’s recorded'],
+ ['Answer the caller fast, finish later','Update-with-Start','One call starts the workflow and gets an early reply'],
+ ['Undo earlier steps when a later one fails','Compensation','Undo activities run in reverse'],
+ ['Run something on a calendar or interval','Schedule','Pause, update, backfill and overlap policies'],
+ ['Start something once, later','Start Delay','Nothing has to stay alive to start it'],
+ ['Let other teams call it through a stable contract','Nexus','Callers don’t depend on your workflow types or namespace'],
+ ['Keep a workflow alive for months or forever','Continue-as-new','Fresh history, same workflow ID'],
+ ['Split up huge or independent pieces of work','Child workflow','Own history and its own failure boundary']];
+$('#cheat tbody').innerHTML=CHEAT.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${['You need to','Use','Worth knowing'][i]}">${esc(c)}</td>`).join('')}</tr>`).join('');
+
+/* ---------- nav + autoplay ---------- */
+const links=$$('#navl a');
+const navObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-35% 0px -60% 0px'});
+$$('section.stop').forEach(s=>navObs.observe(s));
+const played=new Set();
+const playObs=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting||played.has(e.target.id))return;played.add(e.target.id);
+ if(e.target.id==='durable')startDemo(true);if(e.target.id==='timers')startTimer();if(e.target.id==='signals')playSeq('late');if(e.target.id==='humans')hstart();if(e.target.id==='saga')saga(2)})},{threshold:.3});
+['durable','timers','signals','humans','saga'].forEach(id=>playObs.observe($('#'+id)));
+}
+</script>
+</body>
+</html>
