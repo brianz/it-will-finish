@@ -67,11 +67,15 @@ reference/prototype.html     The single-file prototype this project was ported f
 - **Generated sketch:** `src/lib/sketch.ts`, tested in `sketch.test.ts`.
 - **Code snippets beside the demos:** `src/data/snippets.ts`. These are what readers copy, so keep them correct for the Temporal Python SDK.
 - **Section copy:** `src/pages/index.astro`.
-- **Colours and type:** the tokens at the top of `src/styles/global.css`. Each primitive has one line colour: red = activities, amber = timers and schedules, blue = signals and people, green = updates and queries, ink = core concepts.
+- **Colours and type:** the tokens at the top of `src/styles/global.css`. Each primitive has one line colour: red = activities, amber = timers and schedules, cyan = signals and people (the token is `--blue`), green = updates and queries, Temporal UV = core concepts. Temporal's brand values live in `--uv-brand`, `--space` and `--offwhite`.
 
 ## Deploying
 
-`npm run build` produces a fully static site in `dist/`. Host it anywhere that serves static files (Netlify, Vercel, Cloudflare Pages, GitHub Pages, S3 + CloudFront). To serve it under a sub-path such as GitHub Pages' `/<repo>/`, set `base` (and `site`) in `astro.config.mjs`.
+`npm run build` produces a fully static site in `dist/`. Host it anywhere that serves static files.
+
+**GitHub Pages** is set up in `.github/workflows/deploy.yml`. Every push to `main` runs the tests and the type check, builds the site and publishes it to `https://<owner>.github.io/<repo>/`. You can also run it by hand from the Actions tab. One-time setup: in the repo's **Settings → Pages**, set **Source** to **GitHub Actions**.
+
+The sub-path comes from `GITHUB_REPOSITORY`, which GitHub Actions sets, so renaming the repo needs no code change. To serve from a custom domain instead, add the domain in Settings → Pages and set `SITE_URL=https://your.domain` and `BASE_PATH=/` as `env` on the build step. Locally neither is set and the site is served from `/`. Link to files in `public/` through `import.meta.env.BASE_URL`, not a leading `/`, or they break under the sub-path.
 
 ## Browser support
 

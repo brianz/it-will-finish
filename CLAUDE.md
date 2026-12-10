@@ -43,6 +43,8 @@ Fix whatever `check` and `build` report. Then open the dev server and compare ea
 | `npm run check` | `astro check`: types for `.astro`, `.svelte`, `.ts` |
 | `npm test` | `tsx --test src/lib/*.test.ts` (Node's built-in test runner) |
 
+Deploys: `.github/workflows/deploy.yml` publishes `main` to GitHub Pages after `npm test` and `npm run check` pass. The site is served under `/<repo>/` (from `GITHUB_REPOSITORY` in `astro.config.mjs`), so link to `public/` files through `import.meta.env.BASE_URL`, never a leading `/`.
+
 ## Architecture
 
 - `src/pages/index.astro` holds the whole page, in order: Hero, `#fit`, `#durable`, `#activities`, `#standalone`, `#timers`, `#signals`, `#humans`, `#updates`, `#saga`, `#later`, `#route`, footer. The section ids are linked from `Nav.astro` and from the fit check's chips, so keep them stable.
