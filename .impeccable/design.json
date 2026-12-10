@@ -1,9 +1,39 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T23:51:15.041Z",
+  "generatedAt": "2026-12-10T22:44:42.453Z",
   "title": "Design System: It Will Finish",
   "extensions": {
     "colorMeta": {
+      "temporal-uv": {
+        "role": "primary",
+        "displayName": "Temporal UV",
+        "canonical": "oklch(52% 0.22 274)",
+        "tonalRamp": [
+          "oklch(15% 0.070 274)",
+          "oklch(25% 0.108 274)",
+          "oklch(35% 0.145 274)",
+          "oklch(45% 0.183 274)",
+          "oklch(55% 0.220 274)",
+          "oklch(70% 0.164 274)",
+          "oklch(85% 0.108 274)",
+          "oklch(95% 0.070 274)"
+        ]
+      },
+      "temporal-uv-night": {
+        "role": "primary",
+        "displayName": "Temporal UV (night)",
+        "canonical": "oklch(68% 0.17 278)",
+        "tonalRamp": [
+          "oklch(15% 0.054 278)",
+          "oklch(25% 0.083 278)",
+          "oklch(35% 0.112 278)",
+          "oklch(45% 0.141 278)",
+          "oklch(55% 0.170 278)",
+          "oklch(70% 0.127 278)",
+          "oklch(85% 0.083 278)",
+          "oklch(95% 0.054 278)"
+        ]
+      },
       "ground": {
         "role": "neutral",
         "displayName": "Ground",
@@ -32,6 +62,36 @@
           "oklch(70% 0.007 260)",
           "oklch(85% 0.005 260)",
           "oklch(95% 0.003 260)"
+        ]
+      },
+      "space-black": {
+        "role": "neutral",
+        "displayName": "Space Black",
+        "canonical": "oklch(19% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(25% 0.000 0)",
+          "oklch(35% 0.000 0)",
+          "oklch(45% 0.000 0)",
+          "oklch(55% 0.000 0)",
+          "oklch(70% 0.000 0)",
+          "oklch(85% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "off-white": {
+        "role": "neutral",
+        "displayName": "Off White",
+        "canonical": "oklch(98% 0.003 248)",
+        "tonalRamp": [
+          "oklch(15% 0.001 248)",
+          "oklch(25% 0.001 248)",
+          "oklch(35% 0.002 248)",
+          "oklch(45% 0.002 248)",
+          "oklch(55% 0.003 248)",
+          "oklch(70% 0.002 248)",
+          "oklch(85% 0.001 248)",
+          "oklch(95% 0.001 248)"
         ]
       },
       "core-ink": {
@@ -199,34 +259,34 @@
           "oklch(95% 0.054 76)"
         ]
       },
-      "signal-blue": {
+      "signal-cyan": {
         "role": "secondary",
-        "displayName": "Signal Blue",
-        "canonical": "oklch(56% 0.25 263)",
+        "displayName": "Signal Cyan",
+        "canonical": "oklch(52% 0.09 215)",
         "tonalRamp": [
-          "oklch(15% 0.080 263)",
-          "oklch(25% 0.122 263)",
-          "oklch(35% 0.165 263)",
-          "oklch(45% 0.207 263)",
-          "oklch(55% 0.250 263)",
-          "oklch(70% 0.186 263)",
-          "oklch(85% 0.122 263)",
-          "oklch(95% 0.080 263)"
+          "oklch(15% 0.029 215)",
+          "oklch(25% 0.044 215)",
+          "oklch(35% 0.059 215)",
+          "oklch(45% 0.075 215)",
+          "oklch(55% 0.090 215)",
+          "oklch(70% 0.067 215)",
+          "oklch(85% 0.044 215)",
+          "oklch(95% 0.029 215)"
         ]
       },
-      "signal-blue-night": {
+      "signal-cyan-night": {
         "role": "secondary",
-        "displayName": "Signal Blue (night)",
-        "canonical": "oklch(67% 0.18 262)",
+        "displayName": "Signal Cyan (night)",
+        "canonical": "oklch(78% 0.12 218)",
         "tonalRamp": [
-          "oklch(15% 0.058 262)",
-          "oklch(25% 0.088 262)",
-          "oklch(35% 0.119 262)",
-          "oklch(45% 0.149 262)",
-          "oklch(55% 0.180 262)",
-          "oklch(70% 0.134 262)",
-          "oklch(85% 0.088 262)",
-          "oklch(95% 0.058 262)"
+          "oklch(15% 0.038 218)",
+          "oklch(25% 0.059 218)",
+          "oklch(35% 0.079 218)",
+          "oklch(45% 0.100 218)",
+          "oklch(55% 0.120 218)",
+          "oklch(70% 0.089 218)",
+          "oklch(85% 0.059 218)",
+          "oklch(95% 0.038 218)"
         ]
       },
       "query-green": {
@@ -363,6 +423,16 @@
     ],
     "motion": [
       {
+        "name": "story-hero",
+        "value": "scroll-linked over 150svh (110svh under 980px), stroke-dashoffset draws",
+        "purpose": "The one focal moment: the hero pins and draws Workflows, then Durable execution, then the Temporal trunk. storyState() in src/lib/story.ts."
+      },
+      {
+        "name": "rail-train",
+        "value": "scroll-linked; station pop 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Continuity: a train at 40% of the viewport rides the rail, fills it in and blends chapter colours. railState() in src/lib/rail.ts."
+      },
+      {
         "name": "station-pulse",
         "value": "pulse 1s ease-in-out infinite (scale 1 to 1.18)",
         "purpose": "The active station dot in the track demos."
@@ -370,12 +440,12 @@
       {
         "name": "state-fade",
         "value": "0.3s ease",
-        "purpose": "Opacity, background and stroke changes in demos (worker boxes, history rows, HeroMap paths)."
+        "purpose": "Opacity, background and stroke changes in demos (worker boxes, history rows, hero map labels)."
       },
       {
         "name": "reduced-motion",
         "value": "animation: none; transition: none",
-        "purpose": "Every animation and transition is removed under prefers-reduced-motion; demos run in about a third of the time."
+        "purpose": "Every animation and transition is removed under prefers-reduced-motion; demos still reach their end state, the hero does not pin, and the rail train still follows the reader's own scrolling."
       }
     ],
     "breakpoints": [
@@ -404,7 +474,7 @@
       "refersTo": "button-primary",
       "description": "The main action of a block.",
       "html": "<button class=\"ds-btn ds-btn-pri\">Check if your job fits</button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--ink, #121417); background: var(--bg, #fff); color: var(--ink, #121417); font: 700 15px/1.2 Figtree, system-ui, sans-serif; cursor: pointer; } .ds-btn-pri { background: var(--ink, #121417); color: var(--bg, #fff); } .ds-btn:focus-visible { outline: 3px solid var(--blue, #0a5cff); outline-offset: 2px; } .ds-btn:disabled { opacity: 0.35; cursor: default; }"
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--ink, #121417); background: var(--bg, #fff); color: var(--ink, #121417); font: 700 15px/1.2 Figtree, system-ui, sans-serif; cursor: pointer; } .ds-btn-pri { background: var(--uv, #444ce7); border-color: var(--uv, #444ce7); color: var(--on-line, #fff); } .ds-btn:focus-visible { outline: 3px solid var(--uv, #444ce7); outline-offset: 2px; } .ds-btn:disabled { opacity: 0.35; cursor: default; }"
     },
     {
       "name": "Outline Button",
@@ -412,15 +482,15 @@
       "refersTo": "button-outline",
       "description": "Every secondary action.",
       "html": "<button class=\"ds-btn\">Crash the worker</button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--ink, #121417); background: var(--bg, #fff); color: var(--ink, #121417); font: 700 15px/1.2 Figtree, system-ui, sans-serif; cursor: pointer; } .ds-btn:focus-visible { outline: 3px solid var(--blue, #0a5cff); outline-offset: 2px; }"
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--ink, #121417); background: var(--bg, #fff); color: var(--ink, #121417); font: 700 15px/1.2 Figtree, system-ui, sans-serif; cursor: pointer; } .ds-btn:focus-visible { outline: 3px solid var(--uv, #444ce7); outline-offset: 2px; }"
     },
     {
       "name": "Line Chip",
       "kind": "chip",
       "refersTo": "chip-line",
       "description": "Names a primitive in its line colour and links to its chapter.",
-      "html": "<span class=\"ds-chips\"><a class=\"ds-chip\" style=\"--c:var(--red, #e6261f)\" href=\"#\">Activities</a><a class=\"ds-chip ds-dk\" style=\"--c:var(--amber, #ffb400)\" href=\"#\">Timers</a><a class=\"ds-chip\" style=\"--c:var(--blue, #0a5cff)\" href=\"#\">Signals and people</a><a class=\"ds-chip\" style=\"--c:var(--green, #00854b)\" href=\"#\">Queries and updates</a></span>",
-      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 13px; border-radius: 999px; font: 700 14px/1.25 Figtree, system-ui, sans-serif; color: var(--on-line, #fff); background: var(--c); text-decoration: none; white-space: nowrap; } .ds-chip.ds-dk { color: #121417; } .ds-chip:focus-visible { outline: 3px solid var(--blue, #0a5cff); outline-offset: 2px; }"
+      "html": "<span class=\"ds-chips\"><a class=\"ds-chip\" style=\"--c:var(--red, #e6261f)\" href=\"#\">Activities</a><a class=\"ds-chip ds-dk\" style=\"--c:var(--amber, #ffb400)\" href=\"#\">Timers</a><a class=\"ds-chip\" style=\"--c:var(--blue, #0e7490)\" href=\"#\">Signals and people</a><a class=\"ds-chip\" style=\"--c:var(--green, #00854b)\" href=\"#\">Queries and updates</a></span>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 13px; border-radius: 999px; font: 700 14px/1.25 Figtree, system-ui, sans-serif; color: var(--on-line, #fff); background: var(--c); text-decoration: none; white-space: nowrap; } .ds-chip.ds-dk { color: #121417; } .ds-chip:focus-visible { outline: 3px solid var(--uv, #444ce7); outline-offset: 2px; }"
     },
     {
       "name": "Answer Option",
@@ -428,7 +498,7 @@
       "refersTo": "answer-option",
       "description": "A fit-check answer; fills solid Core Ink when chosen.",
       "html": "<div class=\"ds-opts\"><button class=\"ds-opt\" aria-pressed=\"true\">Yes, it has to finish</button><button class=\"ds-opt\" aria-pressed=\"false\">No, losing a run now and then is fine</button></div>",
-      "css": ".ds-opts { display: flex; flex-wrap: wrap; gap: 8px; } .ds-opt { min-height: 44px; padding: 8px 14px; border: 2px solid var(--rule, #e1e4e8); border-radius: 12px; background: var(--bg, #fff); color: var(--ink, #121417); font: 600 15px/1.3 Figtree, system-ui, sans-serif; text-align: left; cursor: pointer; } .ds-opt:hover { border-color: var(--mute, #596070); } .ds-opt[aria-pressed=\"true\"] { border-color: var(--ink, #121417); background: var(--ink, #121417); color: var(--bg, #fff); } .ds-opt:focus-visible { outline: 3px solid var(--blue, #0a5cff); outline-offset: 2px; }"
+      "css": ".ds-opts { display: flex; flex-wrap: wrap; gap: 8px; } .ds-opt { min-height: 44px; padding: 8px 14px; border: 2px solid var(--rule, #e1e4e8); border-radius: 12px; background: var(--bg, #fff); color: var(--ink, #121417); font: 600 15px/1.3 Figtree, system-ui, sans-serif; text-align: left; cursor: pointer; } .ds-opt:hover { border-color: var(--mute, #596070); } .ds-opt[aria-pressed=\"true\"] { border-color: var(--ink, #121417); background: var(--ink, #121417); color: var(--bg, #fff); } .ds-opt:focus-visible { outline: 3px solid var(--uv, #444ce7); outline-offset: 2px; }"
     },
     {
       "name": "Hallmark Card",
@@ -436,15 +506,15 @@
       "refersTo": "answer-option",
       "description": "A checkbox card with a bold claim and a muted explanation.",
       "html": "<button class=\"ds-hm\" aria-pressed=\"true\"><span class=\"ds-bx\"></span><span><b>It waits in the middle</b><small>Between steps it waits, and what happens next depends on what came before.</small></span></button>",
-      "css": ".ds-hm { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; width: 100%; max-width: 420px; text-align: left; padding: 10px 12px; border: 2px solid var(--rule, #e1e4e8); border-radius: 12px; background: var(--bg, #fff); color: var(--ink, #121417); font: 400 15px/1.35 Figtree, system-ui, sans-serif; cursor: pointer; } .ds-hm:hover { border-color: var(--mute, #596070); } .ds-bx { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--mute, #596070); display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--bg, #fff); } .ds-hm[aria-pressed=\"true\"] { border-color: var(--ink, #121417); } .ds-hm[aria-pressed=\"true\"] .ds-bx { background: var(--ink, #121417); border-color: var(--ink, #121417); } .ds-hm[aria-pressed=\"true\"] .ds-bx::after { content: \"\\2713\"; } .ds-hm b { display: block; font-weight: 700; } .ds-hm small { display: block; color: var(--mute, #596070); font-size: 14px; margin-top: 2px; } .ds-hm:focus-visible { outline: 3px solid var(--blue, #0a5cff); outline-offset: 2px; }"
+      "css": ".ds-hm { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; width: 100%; max-width: 420px; text-align: left; padding: 10px 12px; border: 2px solid var(--rule, #e1e4e8); border-radius: 12px; background: var(--bg, #fff); color: var(--ink, #121417); font: 400 15px/1.35 Figtree, system-ui, sans-serif; cursor: pointer; } .ds-hm:hover { border-color: var(--mute, #596070); } .ds-bx { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--mute, #596070); display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--bg, #fff); } .ds-hm[aria-pressed=\"true\"] { border-color: var(--ink, #121417); } .ds-hm[aria-pressed=\"true\"] .ds-bx { background: var(--ink, #121417); border-color: var(--ink, #121417); } .ds-hm[aria-pressed=\"true\"] .ds-bx::after { content: \"\\2713\"; } .ds-hm b { display: block; font-weight: 700; } .ds-hm small { display: block; color: var(--mute, #596070); font-size: 14px; margin-top: 2px; } .ds-hm:focus-visible { outline: 3px solid var(--uv, #444ce7); outline-offset: 2px; }"
     },
     {
       "name": "Station Nav",
       "kind": "nav",
       "refersTo": null,
       "description": "Chapter links drawn as stations on one line; the current stop fills.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\">It will finish</a><div class=\"ds-navl\"><a href=\"#\" style=\"--c:var(--ink, #121417)\"><i></i><span>Fit check</span></a><a class=\"ds-on\" href=\"#\" style=\"--c:var(--red, #e6261f)\"><i></i><span>Activities</span></a><a href=\"#\" style=\"--c:var(--amber, #ffb400)\"><i></i><span>Timers</span></a><a href=\"#\" style=\"--c:var(--blue, #0a5cff)\"><i></i><span>Signals</span></a><a href=\"#\" style=\"--c:var(--green, #00854b)\"><i></i><span>Updates</span></a></div></nav>",
-      "css": ".ds-nav { display: flex; align-items: center; gap: 18px; padding: 8px 16px; border-bottom: 1px solid var(--rule, #e1e4e8); background: var(--bg, #fff); font-family: Figtree, system-ui, sans-serif; } .ds-brand { font-weight: 800; font-size: 17px; text-decoration: none; color: var(--ink, #121417); white-space: nowrap; } .ds-navl { display: flex; position: relative; overflow-x: auto; } .ds-navl::before { content: \"\"; position: absolute; left: 18px; right: 18px; top: 50%; height: 4px; margin-top: -2px; background: var(--rule, #e1e4e8); } .ds-navl a { position: relative; display: flex; align-items: center; gap: 7px; padding: 10px 9px; white-space: nowrap; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--mute, #596070); } .ds-navl a:hover { color: var(--ink, #121417); } .ds-navl i { width: 14px; height: 14px; border-radius: 50%; border: 4px solid var(--c); background: var(--bg, #fff); flex: none; } .ds-navl span { background: var(--bg, #fff); padding-right: 3px; } .ds-navl a.ds-on { color: var(--ink, #121417); } .ds-navl a.ds-on i { background: var(--c); } .ds-navl a:focus-visible { outline: 3px solid var(--blue, #0a5cff); outline-offset: 2px; }"
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\">It will finish</a><div class=\"ds-navl\"><a href=\"#\" style=\"--c:var(--uv, #444ce7)\"><i></i><span>Fit check</span></a><a class=\"ds-on\" href=\"#\" style=\"--c:var(--red, #e6261f)\"><i></i><span>Activities</span></a><a href=\"#\" style=\"--c:var(--amber, #ffb400)\"><i></i><span>Timers</span></a><a href=\"#\" style=\"--c:var(--blue, #0e7490)\"><i></i><span>Signals</span></a><a href=\"#\" style=\"--c:var(--green, #00854b)\"><i></i><span>Updates</span></a></div></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 18px; padding: 8px 16px; border-bottom: 1px solid var(--rule, #e1e4e8); background: var(--bg, #fff); font-family: Figtree, system-ui, sans-serif; } .ds-brand { font-weight: 800; font-size: 17px; text-decoration: none; color: var(--ink, #121417); white-space: nowrap; } .ds-navl { display: flex; position: relative; overflow-x: auto; } .ds-navl::before { content: \"\"; position: absolute; left: 18px; right: 18px; top: 50%; height: 4px; margin-top: -2px; background: var(--rule, #e1e4e8); } .ds-navl a { position: relative; display: flex; align-items: center; gap: 7px; padding: 10px 9px; white-space: nowrap; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--mute, #596070); } .ds-navl a:hover { color: var(--ink, #121417); } .ds-navl i { width: 14px; height: 14px; border-radius: 50%; border: 4px solid var(--c); background: var(--bg, #fff); flex: none; } .ds-navl span { background: var(--bg, #fff); padding-right: 3px; } .ds-navl a.ds-on { color: var(--ink, #121417); } .ds-navl a.ds-on i { background: var(--c); } .ds-navl a:focus-visible { outline: 3px solid var(--uv, #444ce7); outline-offset: 2px; }"
     },
     {
       "name": "Station Track",
@@ -460,7 +530,7 @@
       "refersTo": "code-block",
       "description": "Captioned, copyable Python with the house syntax colours.",
       "html": "<div class=\"ds-cw\"><div class=\"ds-chd\"><span>The Temporal version, in Python</span><button>Copy</button></div><pre class=\"ds-code\"><code><span class=\"ds-d\">@workflow.defn</span>\n<span class=\"ds-k\">class</span> OrderWorkflow:\n    <span class=\"ds-c\"># Each line is a checkpoint.</span>\n    <span class=\"ds-k\">await</span> workflow.execute_activity(charge_card, order)\n    <span class=\"ds-k\">return</span> <span class=\"ds-s\">\"done\"</span></code></pre></div>",
-      "css": ".ds-cw { max-width: 520px; font-family: Figtree, system-ui, sans-serif; } .ds-chd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--mute, #596070); } .ds-chd button { min-height: 44px; margin: -4px 0; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--rule, #e1e4e8); background: var(--bg, #fff); font: 700 13px/1 Figtree, system-ui, sans-serif; color: var(--ink, #121417); cursor: pointer; } .ds-chd button:hover { border-color: var(--mute, #596070); } .ds-chd button:focus-visible { outline: 3px solid var(--blue, #0a5cff); outline-offset: 2px; } .ds-code { background: var(--panel, #f3f4f6); border-radius: 14px; padding: 16px 18px; margin: 0; overflow-x: auto; font: 13.5px/1.6 \"JetBrains Mono\", ui-monospace, Menlo, monospace; color: var(--ink, #121417); } .ds-k { color: var(--blue, #0a5cff); font-weight: 600; } .ds-s { color: #b3261e; } .ds-c { color: var(--mute, #596070); font-style: italic; } .ds-d { color: #00804a; }"
+      "css": ".ds-cw { max-width: 520px; font-family: Figtree, system-ui, sans-serif; } .ds-chd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--mute, #596070); } .ds-chd button { min-height: 44px; margin: -4px 0; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--rule, #e1e4e8); background: var(--bg, #fff); font: 700 13px/1 Figtree, system-ui, sans-serif; color: var(--ink, #121417); cursor: pointer; } .ds-chd button:hover { border-color: var(--mute, #596070); } .ds-chd button:focus-visible { outline: 3px solid var(--uv, #444ce7); outline-offset: 2px; } .ds-code { background: var(--panel, #f3f4f6); border-radius: 14px; padding: 16px 18px; margin: 0; overflow-x: auto; font: 13.5px/1.6 \"JetBrains Mono\", ui-monospace, Menlo, monospace; color: var(--ink, #121417); } .ds-k { color: var(--uv, #444ce7); font-weight: 600; } .ds-s { color: #b3261e; } .ds-c { color: var(--mute, #596070); font-style: italic; } .ds-d { color: #00804a; }"
     },
     {
       "name": "Demo Panel",
@@ -468,35 +538,36 @@
       "refersTo": "panel",
       "description": "The flat Platform Grey surface that holds every interactive demo.",
       "html": "<div class=\"ds-panel\"><strong>Your workers</strong><p>Timer held by the Temporal Service. Compressed to a few seconds here.</p><button class=\"ds-btn\">Scale to zero</button></div>",
-      "css": ".ds-panel { background: var(--panel, #f3f4f6); border-radius: 18px; padding: 24px; max-width: 420px; font: 400 15px/1.55 Figtree, system-ui, sans-serif; color: var(--ink, #121417); } .ds-panel p { color: var(--mute, #596070); font-size: 14px; } .ds-btn { min-height: 44px; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--ink, #121417); background: var(--bg, #fff); color: var(--ink, #121417); font: 700 15px/1.2 Figtree, system-ui, sans-serif; cursor: pointer; } .ds-btn:focus-visible { outline: 3px solid var(--blue, #0a5cff); outline-offset: 2px; }"
+      "css": ".ds-panel { background: var(--panel, #f3f4f6); border-radius: 18px; padding: 24px; max-width: 420px; font: 400 15px/1.55 Figtree, system-ui, sans-serif; color: var(--ink, #121417); } .ds-panel p { color: var(--mute, #596070); font-size: 14px; } .ds-btn { min-height: 44px; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--ink, #121417); background: var(--bg, #fff); color: var(--ink, #121417); font: 700 15px/1.2 Figtree, system-ui, sans-serif; cursor: pointer; } .ds-btn:focus-visible { outline: 3px solid var(--uv, #444ce7); outline-offset: 2px; }"
     }
   ],
   "narrative": {
     "northStar": "The Line Map",
-    "overview": "The page is a transit map of Temporal. One thick rail runs down the left edge, and each chapter is a station on it. Every Temporal primitive has its own line colour. When a chapter's rail turns red or amber, the reader knows they have moved from core concepts to Activities or Timers before reading a word. The same language repeats at every scale. The nav is a line of stations. The fit check is a route with branches. The crash and saga demos are tracks whose dots fill in, pulse, turn red or get struck through as the workflow moves. A dot on a line always means a step, and its fill always shows that step's state.\n\nThe look is sturdy signage, not decoration. The ground is plain white (near-black at night) with black ink, high-contrast outlines, solid fills for \"on\", and flat grey platforms holding the interactive parts. The type is one heavy sans for headings and a plain mono for code, and nothing competes with the diagrams. Density is generous: wide chapter padding, text in measured columns of about 66 characters, and each tool beside its explanation on wide screens.\n\nTemporal's official branding will be applied later. The colour roles are written so the hues can change while every role and rule stays the same.",
+    "overview": "The page is a transit map of Temporal. One thick rail runs down the left edge, and each chapter is a station on it. Every Temporal primitive has its own line colour. When a chapter's rail turns red or amber, the reader knows they have moved from core concepts to Activities or Timers before reading a word. The same language repeats at every scale. The nav is a line of stations. The fit check is a route with branches. The crash and saga demos are tracks whose dots fill in, pulse, turn red or get struck through as the workflow moves. A dot on a line always means a step, and its fill always shows that step's state.\n\nThe look is sturdy signage, not decoration. The hero is a Space Black band in Temporal's brand colours, where the page's thesis draws itself as you scroll. Below it, the ground is plain white (near-black at night) with black ink, high-contrast outlines, solid fills for \"on\", and flat grey platforms holding the interactive parts. The type is one heavy sans for headings and a plain mono for code, and nothing competes with the diagrams. Density is generous: wide chapter padding, text in measured columns of about 66 characters, and each tool beside its explanation on wide screens.\n\nTemporal's brand colours are applied: UV `#444CE7` is the core line, and the hero is Space Black `#141414` with Off White `#F8FAFC` (temporal.io/brand). The logo is still to come. The colour roles are written so the hues can change while every role and rule stays the same.",
     "keyCharacteristics": [
       "One thick vertical rail down the left joins every chapter, coloured by that chapter's primitive.",
-      "Five line colours, each tied to one meaning: core ink, activity red, timer amber, signal blue, query green.",
+      "Five line colours, each tied to one meaning: Temporal UV (core concepts), activity red, timer amber, signal cyan, query green.",
+      "A train rides the rail as the reader scrolls: the ridden track fills in, stations fill as it reaches them, and each chapter's colour blends into the next.",
       "Ring dots for steps. Hollow means pending, filled means done, red means failure.",
       "Pills for actions, rounded rectangles for containers, circles for state.",
       "Flat surfaces. Depth comes from grey platforms, not shadows.",
       "Every diagram is hand-drawn SVG or CSS, sized to its container. No chart or UI libraries.",
-      "Light and dark themes through `light-dark()`, and motion that switches off entirely for reduced-motion users."
+      "Light and dark themes through `light-dark()` for the chapters; the hero is always dark. Motion that switches off for reduced-motion users, except what follows the reader's own scrolling."
     ],
     "rules": [
       {
         "name": "The One Line, One Meaning Rule",
-        "body": "Each line colour stands for exactly one primitive family. Never use red, amber, blue or green to decorate, add emphasis or \"add some colour\". If a new element doesn't belong to a primitive, it is Core Ink.",
+        "body": "Each line colour stands for exactly one primitive family. Never use red, amber, cyan or green to decorate, add emphasis or \"add some colour\". If a new element doesn't belong to a primitive, it is Core Ink.",
         "section": "colors"
       },
       {
         "name": "The Colour Comes From The Chapter Rule",
-        "body": "Components read their line colour from a `--c` custom property that the enclosing section or element sets (`style=\"--c:var(--red)\"`). Rails, station dots, list markers and chips all inherit it. Don't hard-code a hue inside a component.",
+        "body": "Components read their line colour from a `--c` custom property that the enclosing section or element sets (`style=\"--c:var(--red)\"`). Rails, station dots, list markers and chips all inherit it. Don't hard-code a hue inside a component. A chapter's colour, and the colour its rail blends into, come from `src/data/chapters.ts`; `Section` and the nav both read it.",
         "section": "colors"
       },
       {
         "name": "The Swappable Hues Rule",
-        "body": "When Temporal branding lands, change the values of `--ink`, `--red`, `--amber`, `--blue` and `--green` in `global.css`. Keep the five roles, the role names and every rule above.",
+        "body": "Brand values live only in `--uv-brand`, `--space` and `--offwhite` at the root of `global.css`; line colours in `--uv`, `--red`, `--amber`, `--blue` and `--green`. To change them, edit those values, then recheck the text-on-colour tokens beside them against 4.5:1. Keep the roles, the role names and every rule above.",
         "section": "colors"
       },
       {
@@ -511,7 +582,7 @@
       },
       {
         "name": "The Rail Rule",
-        "body": "Every chapter hangs off the rail. Content never crosses to the left of the rail, and no full-width band breaks it, except the hero and its map, which come before the line begins.",
+        "body": "Every chapter hangs off the rail. Content never crosses to the left of the rail, and no full-width band breaks it, except the Space Black hero, which comes before the line begins.",
         "section": "layout"
       },
       {
@@ -533,15 +604,17 @@
     "dos": [
       "Do set the line colour with `--c` on the section or element, and let rails, dots, bullets and chips inherit it.",
       "Do show step state with ring dots: hollow for pending, filled for done, red for failure, struck through for undone.",
-      "Do keep primary controls at least 44px tall with 2px outlines, and show selection with a solid Core Ink fill plus `aria-pressed`.",
+      "Do keep every control at least 44px tall, and show selection with a solid Core Ink fill plus `aria-pressed`, in every pick-one control (answers, example and timer-length pills, the sort game, demo modes).",
       "Do draw diagrams as hand-made SVG or CSS sized from the container (`bind:clientWidth`), using the line weights above (11px strokes, 8px tracks, 4px routes).",
       "Do use `light-dark()` pairs for every colour except Timer Amber, and check both themes.",
-      "Do turn off all animation and transitions under `prefers-reduced-motion`. Demos must still reach their end state.",
+      "Do turn off all animation and transitions under `prefers-reduced-motion`. Demos must still reach their end state, and a time limit the reader must beat is never shortened. The hero doesn't pin; the rail train still follows the scroll, because the reader is moving it.",
+      "Do keep the story hero the page's only scroll-driven moment. Chapters below it don't pin, reveal or stagger in.",
+      "Do give any demo that moves for more than five seconds a Pause control, and autoplay a demo only once its top is in the upper 60% of the viewport.",
       "Do keep text in measured columns of about 70 characters: 54ch for body, 48ch for ledes (Figtree's 1ch is wide), 22ch for chapter headlines."
     ],
     "donts": [
-      "Don't use a line colour for anything that isn't its primitive: no red \"for emphasis\", no green \"for success\" outside retries and queries, no blue decorative accents.",
-      "Don't add shadows, gradients or glows. Depth is Platform Grey, and the floating verdict bar is the only shadow.",
+      "Don't use a line colour for anything that isn't its primitive: no red \"for emphasis\", no green \"for success\" outside retries and queries, no cyan decorative accents. UV is the core line and the brand, not a highlighter.",
+      "Don't add shadows, gradients or glows. Depth is Platform Grey, and the floating verdict bar is the only shadow. The exceptions are functional: the scroll-edge cues on code blocks and the nav strip, which say there is more to see, and the rail's blend from one chapter's colour into the next. No UV glows on the Space Black hero.",
       "Don't add Tailwind, UI kits, icon packs or chart libraries.",
       "Don't set headings in any weight but 800, or in uppercase.",
       "Don't break the rail with full-width bands below the hero.",

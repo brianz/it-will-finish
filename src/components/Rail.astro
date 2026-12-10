@@ -1,0 +1,74 @@
+---
+// The train on the left rail. It sits at 40% of the screen height (the line where the nav marks a chapter
+// as current) and rides the rail as the reader scrolls: the rail behind it fills in, stations fill as it
+// reaches them, and its colour blends from one chapter's line to the next. The position logic is
+// railState() in src/lib/rail.ts; this script only measures sections (on resize) and paints (on scroll).
+---
+
+<div class="train" aria-hidden="true"></div>
+
+<script>
+  import { railState, type Stop } from '../lib/rail';
+
+  const train = document.querySelector<HTMLElement>('.train')!;
+  const sections = [...document.querySelectorAll<HTMLElement>('main section.stop')];
+  const LINE = 0.4;
+
+  if (sections.length) {
+    document.documentElement.classList.add('rail-on');
+    let stops: Stop[] = [];
+    let colours: string[] = [];
+    let passed: boolean[] = [];
+    let index = -1;
+    let raf = 0;
+
+    // Layout is read here only: on load and whenever a section changes size.
+    const measure = () => {
+      const sy = window.scrollY;
+      stops = sections.map((s) => {
+        const r = s.getBoundingClientRect();
+        const st = s.querySelector('.stn')!.getBoundingClientRect();
+        return { top: r.top + sy, height: r.height, station: st.top + st.height / 2 + sy };
+      });
+      colours = sections.map((s) => s.style.getPropertyValue('--c').trim());
+      schedule();
+    };
+
+    const paint = () => {
+      raf = 0;
+      const s = railState(stops, window.scrollY + window.innerHeight * LINE);
+      train.classList.toggle('on', s.visible);
+      sections.forEach((sec, i) => {
+        sec.style.setProperty('--f', s.fills[i].toFixed(4));
+        if (s.passed[i] !== passed[i]) {
+          sec.classList.toggle('passed', s.passed[i]);
+          // A short pop when the train arrives going forward, not when it backs out or on first paint.
+          if (s.passed[i] && passed.length) {
+            sec.classList.add('arrive');
+            setTimeout(() => sec.classList.remove('arrive'), 200);
+          }
+        }
+      });
+      passed = s.passed;
+      if (s.index !== index) {
+        index = s.index;
+        train.style.setProperty('--tc1', colours[index]);
+        train.style.setProperty('--tc2', colours[index + 1] ?? colours[index]);
+      }
+      train.style.setProperty('--tt', `${(s.blend * 100).toFixed(1)}%`);
+    };
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', measure);
+    const ro = new ResizeObserver(measure);
+    sections.forEach((s) => ro.observe(s));
+    // The hero above can change height too (it pins on tall screens), which moves every section.
+    const hero = document.getElementById('top');
+    if (hero) ro.observe(hero);
+    measure();
+  }
+</script>

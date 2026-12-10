@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
+import Rail from '../components/Rail.astro';
 import Section from '../components/Section.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import FitCheck from '../components/islands/FitCheck.svelte';
@@ -65,7 +66,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
     </div>
   </Section>
 
-  <Section id="activities" title="Activities: anything that touches the world" colour="red">
+  <Section id="activities" title="Activities: anything that touches the world">
     <p class="lede">
       Workflow code decides what happens next. Activities do the things that can fail or come out differently each time: network calls,
       databases, files, emails, LLMs. Temporal records each activity’s result, retries it when it fails, and on replay hands back the recorded
@@ -95,7 +96,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
     </div>
   </Section>
 
-  <Section id="standalone" title="Standalone Activities: a durable job, not a process" colour="red">
+  <Section id="standalone" title="Standalone Activities: a durable job, not a process">
     <p class="lede">
       Some work is one thing from the business’s point of view: send this email, run this inference, render this report, process this file.
       There’s no middle to remember, but it mustn’t be silently dropped. A Standalone Activity runs one activity straight from a client, with
@@ -136,7 +137,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
     </div>
   </Section>
 
-  <Section id="timers" title="Timers: sleep for a month, safely" colour="amber">
+  <Section id="timers" title="Timers: sleep for a month, safely">
     <p class="lede">
       A durable timer is one line of code. It lives on the Temporal Service, not in your process, so you can deploy, restart or scale your
       workers to zero while it runs. When it fires, the workflow wakes on whichever worker is around and carries on.
@@ -144,7 +145,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
     <TimerDemo client:visible />
   </Section>
 
-  <Section id="signals" title="Signals: wait for someone else to call back" colour="blue">
+  <Section id="signals" title="Signals: wait for someone else to call back">
     <p class="lede">
       Plenty of work hands off to another system and waits: a courier, a payment provider, an identity check, a long batch job. The workflow
       waits on a condition; your webhook handler sends a signal when the callback arrives. The signal is written to history, so it isn’t lost,
@@ -164,7 +165,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
     </div>
   </Section>
 
-  <Section id="humans" title="Human in the loop: a signal with a deadline" colour="blue">
+  <Section id="humans" title="Human in the loop: a signal with a deadline">
     <p class="lede">
       An approval is just a signal from a person. The twist is that people go on holiday, so the wait gets a timeout. Whichever comes first, the
       decision or the deadline, picks the path.
@@ -181,7 +182,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
     </div>
   </Section>
 
-  <Section id="updates" title="Updates and queries: change it while it runs" colour="green">
+  <Section id="updates" title="Updates and queries: change it while it runs">
     <p class="lede">
       A running workflow is a live object you can talk to. Queries read its state. Signals push data in. Updates push a change in and wait for
       an answer, and a validator can turn a bad change away before it’s ever recorded.
@@ -223,7 +224,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
     </div>
   </Section>
 
-  <Section id="later" title="Schedules and Nexus: when it runs, and who can call it" colour="amber">
+  <Section id="later" title="Schedules and Nexus: when it runs, and who can call it">
     <p class="lede">
       Two more tools sit around Workflows and Standalone Activities. Schedules and Start Delay decide when work begins. Nexus decides who can call
       it, and through what contract.
@@ -321,6 +322,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
     </div>
   </Section>
   </main>
+  <Rail />
 
   <footer class="foot">
     <p>

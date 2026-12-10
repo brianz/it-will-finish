@@ -15,8 +15,12 @@ colors:
   activity-red: "#e6261f"
   activity-red-night: "#ff4b42"
   timer-amber: "#ffb400"
-  signal-blue: "#0a5cff"
-  signal-blue-night: "#5b93ff"
+  signal-cyan: "#0e7490"
+  signal-cyan-night: "#3cc8ec"
+  temporal-uv: "#444ce7"
+  temporal-uv-night: "#8b90ff"
+  space-black: "#141414"
+  off-white: "#f8fafc"
   query-green: "#00854b"
   query-green-night: "#22c07c"
   text-on-line: "#ffffff"
@@ -163,30 +167,32 @@ components:
 
 The page is a transit map of Temporal. One thick rail runs down the left edge, and each chapter is a station on it. Every Temporal primitive has its own line colour. When a chapter's rail turns red or amber, the reader knows they have moved from core concepts to Activities or Timers before reading a word. The same language repeats at every scale. The nav is a line of stations. The fit check is a route with branches. The crash and saga demos are tracks whose dots fill in, pulse, turn red or get struck through as the workflow moves. A dot on a line always means a step, and its fill always shows that step's state.
 
-The look is sturdy signage, not decoration. The ground is plain white (near-black at night) with black ink, high-contrast outlines, solid fills for "on", and flat grey platforms holding the interactive parts. The type is one heavy sans for headings and a plain mono for code, and nothing competes with the diagrams. Density is generous: wide chapter padding, text in measured columns of about 66 characters, and each tool beside its explanation on wide screens.
+The look is sturdy signage, not decoration. The hero is a Space Black band in Temporal's brand colours, where the page's thesis draws itself as you scroll. Below it, the ground is plain white (near-black at night) with black ink, high-contrast outlines, solid fills for "on", and flat grey platforms holding the interactive parts. The type is one heavy sans for headings and a plain mono for code, and nothing competes with the diagrams. Density is generous: wide chapter padding, text in measured columns of about 66 characters, and each tool beside its explanation on wide screens.
 
-Temporal's official branding will be applied later. The colour roles are written so the hues can change while every role and rule stays the same.
+Temporal's brand colours are applied: UV `#444CE7` is the core line, and the hero is Space Black `#141414` with Off White `#F8FAFC` (temporal.io/brand). The logo is still to come. The colour roles are written so the hues can change while every role and rule stays the same.
 
 **Key Characteristics:**
 - One thick vertical rail down the left joins every chapter, coloured by that chapter's primitive.
-- Five line colours, each tied to one meaning: core ink, activity red, timer amber, signal blue, query green.
+- Five line colours, each tied to one meaning: Temporal UV (core concepts), activity red, timer amber, signal cyan, query green.
+- A train rides the rail as the reader scrolls: the ridden track fills in, stations fill as it reaches them, and each chapter's colour blends into the next.
 - Ring dots for steps. Hollow means pending, filled means done, red means failure.
 - Pills for actions, rounded rectangles for containers, circles for state.
 - Flat surfaces. Depth comes from grey platforms, not shadows.
 - Every diagram is hand-drawn SVG or CSS, sized to its container. No chart or UI libraries.
-- Light and dark themes through `light-dark()`, and motion that switches off entirely for reduced-motion users.
+- Light and dark themes through `light-dark()` for the chapters; the hero is always dark. Motion that switches off for reduced-motion users, except what follows the reader's own scrolling.
 
 ## Colors
 
-A black-and-white page where colour belongs to the map. Each hue names a Temporal primitive and appears only where that primitive does.
+A black-and-white page where colour belongs to the map. Each hue names a Temporal primitive and appears only where that primitive does. Temporal UV is the map's own line: durable execution, and the core concepts built on it.
 
 ### Primary
-- **Core Ink** (`core-ink`, night `core-ink-night`): Text, outlines, the rail for core-concept chapters (Fit check, Durable execution, Saga, Recap), filled station dots, selected answers and primary buttons. It is both the page's voice and its "default line".
+- **Temporal UV** (`temporal-uv`, night `temporal-uv-night`, `--uv`): The core line. Rails for the core-concept chapters (Fit check, Durable execution, Saga, Recap), the Durable execution line in the hero, the rail train, primary buttons, the focus ring, text selection and code keywords. The night value is lighter so it holds 4.5:1 on the night ground. Inside the hero it is always the brand value `#444CE7` (`--uv-brand`).
+- **Core Ink** (`core-ink`, night `core-ink-night`): Text, outlines, station rings, selected answers and pills. It is the page's voice. A selected state is always ink, never UV: selection isn't a brand mark.
 
 ### Secondary
 - **Activity Red** (`activity-red`, night `activity-red-night`): The Activities and Standalone Activities line: their rails, chips, code-margin ticks and Standalone Activity verdicts. It also marks failure states: crashed and failed stations, anti-pattern markers, warning callouts. Red means "this touches the world, and it can fail".
 - **Timer Amber** (`timer-amber`, the same in both themes): Timers, Schedules and Start Delay. It is bright enough to stay readable on both grounds, so text on amber is always Core Ink.
-- **Signal Blue** (`signal-blue`, night `signal-blue-night`): Signals and people (human in the loop). It is also the focus-ring colour and the keyword colour in code, both of which predate the primitive mapping and stay.
+- **Signal Cyan** (`signal-cyan`, night `signal-cyan-night`; the token is still `--blue`): Signals and people (human in the loop). It moved from blue to cyan when UV became the core line, so the two can't be mistaken on the map.
 - **Query Green** (`query-green`, night `query-green-night`): Queries and Updates, and the success state in retry attempts. Light-mode green is deep enough (`#00854b`) to carry white text.
 
 ### Text on colour
@@ -194,6 +200,9 @@ The line colours are fills and rails. Small text needs its own values to pass 4.
 - **Text on a line fill** (`text-on-line`, `--on-line`): white on the light-mode fills, Ground Night on the brighter dark-mode fills. Amber fills always take Core Ink (`--on-amber`).
 - **Red and amber as text** (`activity-red-text` / `--red-text`, `timer-amber-text` / `--amber-text`): failure tags, the crashed-worker badge, failed retry attempts, timer log labels.
 - **Red on the inverted surface** (`--red-text-inv`): the Event History panel is Core Ink, so red text there takes the other theme's red.
+
+### Brand ground
+- **Space Black** (`space-black`, `--space`) and **Off White** (`off-white`, `--offwhite`): the hero, in both themes, and the nav while it sits over the hero. The hero redefines `--bg`, `--ink`, `--uv` and `--on-line` and sets `color-scheme: dark`, so everything inside it takes the dark side of every token without rules of its own.
 
 ### Neutral
 - **Ground** (`ground`, night `ground-night`): Page background, and the background of controls and code that sit inside a platform.
@@ -203,11 +212,11 @@ The line colours are fills and rails. Small text needs its own values to pass 4.
 - **Code String and Code Name** (`code-string`, `code-name` and their night pairs): Syntax colours for string literals and decorated names in Python snippets. Use them only inside code.
 
 ### Named Rules
-**The One Line, One Meaning Rule.** Each line colour stands for exactly one primitive family. Never use red, amber, blue or green to decorate, add emphasis or "add some colour". If a new element doesn't belong to a primitive, it is Core Ink.
+**The One Line, One Meaning Rule.** Each line colour stands for exactly one primitive family. Never use red, amber, cyan or green to decorate, add emphasis or "add some colour". If a new element doesn't belong to a primitive, it is Core Ink.
 
-**The Colour Comes From The Chapter Rule.** Components read their line colour from a `--c` custom property that the enclosing section or element sets (`style="--c:var(--red)"`). Rails, station dots, list markers and chips all inherit it. Don't hard-code a hue inside a component.
+**The Colour Comes From The Chapter Rule.** Components read their line colour from a `--c` custom property that the enclosing section or element sets (`style="--c:var(--red)"`). Rails, station dots, list markers and chips all inherit it. Don't hard-code a hue inside a component. A chapter's colour, and the colour its rail blends into, come from `src/data/chapters.ts`; `Section` and the nav both read it.
 
-**The Swappable Hues Rule.** When Temporal branding lands, change the values of `--ink`, `--red`, `--amber`, `--blue` and `--green` in `global.css`, then recheck the text-on-colour tokens beside them against 4.5:1. Keep the five roles, the role names and every rule above.
+**The Swappable Hues Rule.** Brand values live only in `--uv-brand`, `--space` and `--offwhite` at the root of `global.css`; line colours in `--uv`, `--red`, `--amber`, `--blue` and `--green`. To change them, edit those values, then recheck the text-on-colour tokens beside them against 4.5:1. Keep the roles, the role names and every rule above.
 
 ## Typography
 
@@ -238,14 +247,14 @@ The line colours are fills and rails. Small text needs its own values to pass 4.
 
 The page is one column of chapters, each hanging off the left rail. A chapter is padded `chapter` top and bottom (clamp 44px to 80px), with `gutter` on the right and `gutter + rail-inset` on the left. The rail is a 10px bar at `gutter + 14px`, and the station dot sits on it next to the chapter heading. Under 600px the rail narrows to 8px, the station to 26px, and the left inset to `gutter + 40px`.
 
-Inside a chapter, content is capped at 1240px. Explanations and tools sit side by side in a two-column grid (`1fr` / `1.1fr`, gaps clamp 24px to 56px), with the tool usually on the right, and collapse to one column at 1000px. The fit check uses `1.2fr` / `1fr`, keeps its verdict sticky on wide screens, and below 900px it collapses and shows a floating verdict bar instead. The hero has its own grid: title and lede side by side above 900px, the full-bleed HeroMap, then three columns that stack at 980px.
+Inside a chapter, content is capped at 1240px. Explanations and tools sit side by side in a two-column grid (`1fr` / `1.1fr`, gaps clamp 24px to 56px), with the tool usually on the right, and collapse to one column at 1000px. The fit check uses `1.2fr` / `1fr`, keeps its verdict sticky on wide screens, and below 900px it collapses and shows a floating verdict bar instead. The hero has its own grid: title and lede side by side above 900px, the full-bleed map, then three steps that stack at 980px. On a screen at least 700px tall without reduced motion, the hero pins under the nav for 150svh of scrolling (110svh under 980px) while its map draws; see Motion.
 
 The nav is sticky at every width, with a translucent blurred ground, and its station line scrolls sideways inside itself. The page never scrolls sideways at 360px.
 
 Breakpoints in use: 600px (rail, tables, compact nav), 700px (two-up note grid), 900px (fit check, hero), 1000px (two-column chapters).
 
 ### Named Rules
-**The Rail Rule.** Every chapter hangs off the rail. Content never crosses to the left of the rail, and no full-width band breaks it, except the hero and its map, which come before the line begins.
+**The Rail Rule.** Every chapter hangs off the rail. Content never crosses to the left of the rail, and no full-width band breaks it, except the Space Black hero, which comes before the line begins.
 
 **The Explain Beside, Stack Below Rule.** On wide screens, a demo sits next to the text that explains it. On narrow screens, the text comes first and the demo follows.
 
@@ -260,7 +269,7 @@ The system is flat. Depth comes from tone: a Platform Grey panel sits on the whi
 
 Three shapes, each with one job. **Circles** are state: station dots, nav stops, route dots and list bullets. They are always rings with a thick stroke (4px to 7px) that fill solid when the step is done or current. **Pills** (`pill`) are actions and labels: buttons, chips, copy buttons, example presets and retry-attempt tags. **Rounded rectangles** are containers: panels (`panel`, 18px), code blocks and note cells (`card`, 14px), and answer options and worker boxes (`control`, 12px). Checkboxes use `box` (6px), and the anti-pattern list marker is a 3px-rounded red square (`mark`), the one place a bullet isn't round.
 
-Lines are thick and flat-ended: the chapter rail (10px), the demo track (8px), the nav and fit-check route lines (4px), and the HeroMap's SVG strokes (11px, round joins). In the HeroMap, Workflows is an outlined Core Ink line (a 12px stroke with a Ground core): the idea people already draw, which becomes solid once it merges with Durable execution. It is never blue, because blue means signals. A callout is a 4px to 5px left border in the relevant line colour.
+Lines are thick and flat-ended: the chapter rail (10px), the demo track (8px), the nav and fit-check route lines (4px), and the hero map's SVG strokes (12px, round joins). In the hero map, Workflows is an outlined Off White line (a 12px stroke with a Space Black core): the idea people already draw. Durable execution is solid UV. They run side by side as the Temporal trunk. Workflows is never cyan, because cyan means signals. A callout is a 4px to 5px left border in the relevant line colour.
 
 ### Named Rules
 **The Ring and Pill Rule.** Circles mean state, pills mean action, rectangles hold things. Don't make a button round or a station square.
@@ -271,10 +280,10 @@ Sturdy signage: bold 2px outlines, solid fills, high contrast. Each control is r
 
 ### Buttons
 - **Shape:** Fully rounded pill (`pill`), 2px border, at least 44px tall.
-- **Primary:** Core Ink fill, Ground text, weight 700, 15px, padding 9px 18px. Used for the main action of a block ("Check if your job fits", "Run the order").
+- **Primary:** Temporal UV fill and border, text on line (`--on-line`), weight 700, 15px, padding 9px 18px. Used for the main action of a block ("Check if your job fits", "Run the order").
 - **Outline:** Ground fill, Core Ink 2px border and text. Used for every secondary action ("Take the tour", "Crash the worker", "Restart timer").
 - **Disabled:** 35% opacity, default cursor.
-- **Focus:** A 3px Signal Blue outline with a 2px offset. This is global and applies to every focusable element.
+- **Focus:** A 3px Temporal UV outline with a 2px offset. This is global and applies to every focusable element.
 - **Copy:** A smaller pill (36px tall, 13px, 2px Rule border) at the top right of every code block. It reads "Copied" for 1.5 seconds.
 
 ### Chips
@@ -295,7 +304,7 @@ Sturdy signage: bold 2px outlines, solid fills, high contrast. Each control is r
 
 ### Code blocks
 - **Structure:** A caption row (13px, weight 600, Muted Ink) with a Copy pill, above a `pre.code` block. The markup `.cw > .chd > button[data-copy]` plus `pre.code > code` is required, because one delegated listener handles every Copy button.
-- **Syntax:** Signal Blue keywords (600), Code String literals, Code Name decorators and definitions, and italic Muted Ink comments.
+- **Syntax:** Temporal UV keywords (600), Code String literals, Code Name decorators and definitions, and italic Muted Ink comments.
 - **Annotated variant:** Each line gets a 5px left tick in its primitive's line colour, so the recap code reads as a map of which primitive each line uses.
 - **Width:** Snippets are wrapped to fit a half-width column (about 64 characters). A block that still scrolls sideways shows a soft shadow at its right edge, which disappears at the end of the line.
 
@@ -318,7 +327,18 @@ The crash and saga demos lay steps on a horizontal track: an 8px Rule bar with 3
 - **Undo finished:** A solid Core Ink dot on the red-tinted undo track. A finished undo is a success, so it is never failure red.
 
 ### The rail and station (chapter frame)
-Each chapter is a `Section` with a 10px rail in its line colour. A 32px station dot (Ground fill, 7px Core Ink ring) sits on the rail beside the chapter heading. The rail's colour changes from chapter to chapter, so scrolling the page reads as riding from one line to the next.
+Each chapter is a `Section` with a 10px rail in its line colour, blending into the next chapter's colour over its last 180px. A 32px station dot (Ground fill, 7px Core Ink ring) sits on the rail beside the chapter heading.
+
+### The rail train (signature motion)
+A capsule (22×44px, 16×34px under 600px) in the current line colour, with an Off White window, fixed at 40% of the viewport height on the rail: the same line where the nav marks a chapter current. As the reader scrolls:
+- The rail behind the train is drawn in full; the rail ahead is the same gradient at 25% opacity (unridden track).
+- A station fills with its line colour when the train reaches it, with a 200ms pop going forward.
+- The train's colour blends between chapters across the same 180px zone as the rail.
+- It shows only beside a chapter, runs under the station dots, and is hidden from assistive tech.
+Logic: `railState()` in `src/lib/rail.ts`. Without the script, the rail is drawn in full and nothing moves.
+
+### The story hero (the one focal moment)
+The hero tells the thesis in three scroll-driven steps (`storyState()` in `src/lib/story.ts`): the Workflows line draws, then Durable execution, then both bend into the Temporal trunk, the interchange fills UV and a train runs to "Guaranteed to finish". The whole route shows first as pale Rule track. The three hero paragraphs are the steps: the current one is Core Ink and the others Muted Ink (still 4.5:1); on phones they share one spot and crossfade. A three-station indicator under them shows progress and jumps to a step. The decision to pin is made before first paint (`html.story`, in `Hero.astro`), so anchor jumps land correctly. Reduced motion, a short screen or no script gives the finished picture, unpinned.
 
 ## Do's and Don'ts
 
@@ -328,13 +348,14 @@ Each chapter is a `Section` with a 10px rail in its line colour. A 32px station 
 - **Do** keep every control at least 44px tall, and show selection with a solid Core Ink fill plus `aria-pressed`, in every pick-one control (answers, example and timer-length pills, the sort game, demo modes).
 - **Do** draw diagrams as hand-made SVG or CSS sized from the container (`bind:clientWidth`), using the line weights above (11px strokes, 8px tracks, 4px routes).
 - **Do** use `light-dark()` pairs for every colour except Timer Amber, and check both themes.
-- **Do** turn off all animation and transitions under `prefers-reduced-motion`. Demos must still reach their end state, and a time limit the reader must beat is never shortened.
+- **Do** turn off all animation and transitions under `prefers-reduced-motion`. Demos must still reach their end state, and a time limit the reader must beat is never shortened. The hero doesn't pin; the rail train still follows the scroll, because the reader is moving it.
+- **Do** keep the story hero the page's only scroll-driven moment. Chapters below it don't pin, reveal or stagger in.
 - **Do** give any demo that moves for more than five seconds a Pause control, and autoplay a demo only once its top is in the upper 60% of the viewport.
 - **Do** keep text in measured columns of about 70 characters: 54ch for body, 48ch for ledes (Figtree's 1ch is wide), 22ch for chapter headlines.
 
 ### Don't:
-- **Don't** use a line colour for anything that isn't its primitive: no red "for emphasis", no green "for success" outside retries and queries, no blue decorative accents.
-- **Don't** add shadows, gradients or glows. Depth is Platform Grey, and the floating verdict bar is the only shadow. The one exception is functional: the scroll-edge cues on code blocks and the nav strip, which say there is more to see.
+- **Don't** use a line colour for anything that isn't its primitive: no red "for emphasis", no green "for success" outside retries and queries, no cyan decorative accents. UV is the core line and the brand, not a highlighter.
+- **Don't** add shadows, gradients or glows. Depth is Platform Grey, and the floating verdict bar is the only shadow. The exceptions are functional: the scroll-edge cues on code blocks and the nav strip, which say there is more to see, and the rail's blend from one chapter's colour into the next. No UV glows on the Space Black hero.
 - **Don't** add Tailwind, UI kits, icon packs or chart libraries.
 - **Don't** set headings in any weight but 800, or in uppercase.
 - **Don't** break the rail with full-width bands below the hero.

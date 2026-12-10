@@ -1,15 +1,17 @@
 ---
 // One chapter: a station on the rail, a heading, then whatever the page puts in the slot.
-type Colour = 'ink' | 'red' | 'amber' | 'blue' | 'green';
+// The line colour, and the colour the rail blends into at the chapter's end, come from chapters.ts by id.
+import { chapter } from '../data/chapters';
+
 interface Props {
   id: string;
   title: string;
-  colour?: Colour;
 }
-const { id, title, colour = 'ink' } = Astro.props;
+const { id, title } = Astro.props;
+const ch = chapter(id);
 ---
 
-<section class="stop" id={id} style={`--c:var(--${colour})`}>
+<section class="stop" id={id} style={`--c:var(--${ch.colour});--cn:var(--${ch.next})`}>
   <h2><span class="stn"></span>{title}</h2>
   <slot />
 </section>

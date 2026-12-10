@@ -2,8 +2,8 @@
    VOICE  everyday: a friendly field guide for engineers, plain and specific
    IDEA   a transit map: every workflow is a line, every step a station, the event history is the stamped ticket
    PICTURE two lines, Workflows and Durable execution, merging into one Temporal trunk; each chapter's mechanism drawn live
-   COLOUR white ground, black ink; line colours red = activities, amber = timers and schedules,
-          blue = signals and people, green = updates and queries; night #0e1116
+   COLOUR white ground, black ink, Temporal UV for the core line; line colours red = activities, amber = timers
+          and schedules, cyan = signals and people, green = updates and queries; night #0e1116; the hero is Space Black
    TYPE   Figtree 800 + Figtree, JetBrains Mono for code
    LAYOUT one thick rail down the left joins the chapters; tools beside their text above 1000px, stacked below */
 
@@ -15,9 +15,16 @@
   --rule: light-dark(#e1e4e8, #2a313c);
   --panel: light-dark(#f3f4f6, #171c24);
   --red: light-dark(#e6261f, #ff4b42);
-  --blue: light-dark(#0a5cff, #5b93ff);
+  /* Signals and people. The token keeps its old name; the hue is cyan so it can't be mistaken for UV. */
+  --blue: light-dark(#0e7490, #3cc8ec);
   --amber: #ffb400;
   --green: light-dark(#00854b, #22c07c);
+  /* Temporal's brand. --uv is the core line (durable execution, compensation, recap), primary buttons and the train.
+     Swap these three when the brand changes. Night UV is lighter so it holds 4.5:1 on the night ground. */
+  --uv-brand: #444ce7;
+  --space: #141414;
+  --offwhite: #f8fafc;
+  --uv: light-dark(var(--uv-brand), #8b90ff);
   /* Text on a line-colour fill: white on the deeper light-mode fills, night on the brighter dark-mode ones. */
   --on-line: light-dark(#fff, #0e1116);
   --on-amber: #121417;
@@ -43,13 +50,14 @@ pre, .scroll { overflow-x: auto; }
 code { overflow-wrap: anywhere; }
 pre code { overflow-wrap: normal; }
 button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--uv); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--uv) 30%, transparent); }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 20; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; }
 .skip:focus { top: 10px; }
 
 /* Buttons and small parts */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--ink); background: var(--bg); font-weight: 700; text-decoration: none; font-size: 15px; }
-.btn.pri { background: var(--ink); color: var(--bg); }
+.btn.pri { background: var(--uv); border-color: var(--uv); color: var(--on-line); }
 .btn:disabled { opacity: 0.35; cursor: default; }
 /* Pick-one pills (examples, timer lengths). Selected is always an ink fill. */
 .pills > button { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--rule); background: var(--bg); font-weight: 700; font-size: 14px; }
@@ -69,11 +77,24 @@ a.chip { min-height: 44px; }
 .say { min-height: 3.1em; font-size: 15px; margin: 14px 0 0; line-height: 1.4; }
 .note { border-left: 5px solid var(--c, var(--ink)); padding: 2px 0 2px 14px; font-size: 15px; margin-top: 18px; }
 
-/* The rail: one thick line down the left, a station per chapter */
+/* The rail: one thick line down the left, a station per chapter. Each chapter's line blends into the next
+   chapter's colour over its last 180px (--cn, set by Section from chapters.ts), so the rail reads as one line.
+   With the train running (html.rail-on, set by Rail.astro), the rail ahead of the train is a pale track and the
+   ridden part is clipped in from the top by --f. Without the script the whole rail is drawn. */
 .stop { position: relative; padding: clamp(44px, 5vw, 80px) var(--g) clamp(44px, 5vw, 80px) calc(var(--g) + 64px); }
-.stop::before { content: ''; position: absolute; left: calc(var(--g) + 14px); top: 0; bottom: 0; width: 10px; background: var(--c, var(--ink)); }
+.stop::before, .stop::after { position: absolute; left: calc(var(--g) + 14px); top: 0; bottom: 0; width: 10px; background: linear-gradient(var(--c, var(--ink)) calc(100% - 180px), var(--cn, var(--c, var(--ink)))); }
+.stop::before { content: ''; }
+.rail-on .stop::before { opacity: 0.25; }
+.rail-on .stop::after { content: ''; clip-path: inset(0 0 calc((1 - var(--f, 0)) * 100%) 0); }
 .stop > h2 { position: relative; font-size: clamp(30px, 4vw, 46px); margin-bottom: 16px; max-width: 22ch; }
-.stn { position: absolute; left: -61px; top: 2px; width: 32px; height: 32px; border-radius: 50%; background: var(--bg); border: 7px solid var(--ink); }
+.stn { position: absolute; z-index: 1; left: -61px; top: 2px; width: 32px; height: 32px; border-radius: 50%; background: var(--bg); border: 7px solid var(--ink); transition: background-color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+/* A station the train has reached fills with its line colour, with a small pop as the train arrives. */
+.stop.passed .stn { background: var(--c); }
+.stop.arrive .stn { transform: scale(1.15); }
+/* The train runs under the stations, so it disappears behind each one it passes, as on a real line map. */
+.train { position: fixed; z-index: 0; top: 40%; left: calc(var(--g) + 8px); width: 22px; height: 44px; margin-top: -22px; border-radius: 999px; background: color-mix(in oklab, var(--tc1, var(--uv)), var(--tc2, var(--uv)) var(--tt, 0%)); outline: 3px solid var(--bg); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+.train::after { content: ''; position: absolute; left: 50%; top: 9px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--offwhite); }
+.train.on { opacity: 1; }
 
 /* Layout helpers */
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); max-width: 1240px; margin-top: 28px; align-items: start; }
@@ -111,7 +132,7 @@ a.chip { min-height: 44px; }
     var(--cb);
 }
 .panel .code { --cb: var(--bg); }
-.code .k { color: var(--blue); font-weight: 600; }
+.code .k { color: var(--uv); font-weight: 600; }
 .code .s { color: light-dark(#b3261e, #ff8f80); }
 .code .c { color: var(--mute); font-style: italic; }
 .code .d { color: light-dark(#00804a, #3fd08f); }
@@ -160,8 +181,10 @@ tbody th { font-weight: 600; color: var(--mute); }
 
 @media (max-width: 600px) {
   .stop { padding-left: calc(var(--g) + 40px); }
-  .stop::before { left: calc(var(--g) + 8px); width: 8px; }
+  .stop::before, .stop::after { left: calc(var(--g) + 8px); width: 8px; }
   .stn { left: -42px; width: 26px; height: 26px; border-width: 6px; }
+  .train { left: calc(var(--g) + 4px); width: 16px; height: 34px; margin-top: -17px; }
+  .train::after { top: 6px; width: 6px; height: 6px; margin-left: -3px; }
   .lede { font-size: 17px; }
 }
 

@@ -1,52 +1,24 @@
 ---
-import HeroMap from './islands/HeroMap.svelte';
+import HeroStory from './islands/HeroStory.svelte';
 ---
 
-<header class="hero" id="top">
-  <div class="hin htop">
-    <h1>It will finish.</h1>
-    <div>
-      <p class="lede">
-        Temporal runs durable workflows. If nobody needs the answer right this second, and the work has to get done, it’s a
-        Temporal job.
-      </p>
-      <div class="cta"><a class="btn pri" href="#fit">Check if your job fits</a><a class="btn" href="#durable">Take the tour</a></div>
-    </div>
-  </div>
-  <HeroMap client:load />
-  <div class="hin three">
-    <div>
-      <h2><i class="ol"></i>Workflows</h2>
-      <p>Everyone already draws these: do this, then that, wait for approval, try again if it fails. Teams usually build them out of queues, cron jobs, status columns and retry loops.</p>
-    </div>
-    <div>
-      <h2><i style="--c:var(--ink)"></i>Durable execution</h2>
-      <p>The part most people haven’t heard of. Your code’s progress is recorded step by step, so if the process dies, another one picks up exactly where it stopped. Nothing repeats, nothing is skipped.</p>
-    </div>
-    <div>
-      <h2><i class="both"></i>Temporal is both</h2>
-      <p>Write the workflow as ordinary code. Temporal makes every line of it durable, so the job runs to the end, whether that takes two seconds or two months.</p>
-    </div>
-  </div>
-</header>
-
-<style>
-  .hero { padding-top: clamp(36px, 5vw, 72px); }
-  .hin { padding: 0 var(--g); max-width: calc(1240px + 2 * var(--g)); }
-  h1 { font-size: clamp(44px, 7vw, 80px); letter-spacing: -0.035em; margin-bottom: 18px; }
-  .lede { font-size: clamp(18px, 2vw, 21px); max-width: 44ch; margin-bottom: 22px; }
-  @media (min-width: 900px) {
-    .htop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: end; }
-    h1 { margin-bottom: 0; }
-    .lede { margin-bottom: 18px; }
-  }
-  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); padding-bottom: clamp(36px, 5vw, 64px); }
-  .three h2 { font-size: 22px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
-  .three h2 i { width: 18px; height: 18px; border-radius: 50%; border: 5px solid var(--c); flex: none; }
-  .three h2 i.ol { border-style: double; border-width: 6px; }
-  .three h2 i.both { background: var(--ink); }
-  .three p { margin: 0; }
-  @media (max-width: 980px) {
-    .three { grid-template-columns: minmax(0, 1fr); }
-  }
-</style>
+<!--
+  Decide before first paint whether the hero pins and tells its story, so the page doesn't change height after
+  the browser has jumped to an anchor like #saga. The story needs a tall enough screen and no reduced-motion
+  preference; otherwise the hero is the finished picture. --nav-h is where the pinned stage sticks.
+-->
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var mq = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 700px)');
+    var nav = document.querySelector('nav.top');
+    function apply() {
+      root.classList.toggle('story', mq.matches);
+      if (nav) root.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+    }
+    apply();
+    mq.addEventListener('change', apply);
+    addEventListener('resize', apply);
+  })();
+</script>
+<HeroStory client:load />

@@ -55,7 +55,7 @@ The page stands out because it is honest about fit. It tells readers when they d
 
 - Name: "It Will Finish".
 - Voice: a friendly field guide, plain and specific, in the spirit of "Gently Down the Stream" (the illustrated Kafka explainer). Sentence-case headings, no emoji, no em-dash asides, no marketing slogans.
-- Temporal branding and logos will be applied later. The rules depend on the open ownership question above, so keep brand elements swappable and don't build anything that only works with one identity.
+- Temporal's brand colours are applied (UV `#444CE7` as the core line, a Space Black `#141414` hero with Off White `#F8FAFC` text, per temporal.io/brand); the chapters still follow the reader's light or dark setting. The logo is still to come. The rules depend on the open ownership question above, so keep brand elements swappable (three root tokens) and don't build anything that only works with one identity.
 - Don't name customers. Mark made-up examples once ("Sam and the order are made up").
 
 ## Evidence on Hand

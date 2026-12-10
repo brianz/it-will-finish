@@ -17,7 +17,7 @@ Core thesis, which shapes the copy: people know *workflows*, few know *durable e
 
 This project was ported from a working single-file prototype (`reference/prototype.html`) in an environment that **could not install npm packages**. So:
 
-- The pure TypeScript in `src/lib/` and `src/data/` **has been run and tested** (25 passing `node:test` tests, strict `tsc`).
+- The pure TypeScript in `src/lib/` and `src/data/` **has been run and tested** (37 passing `node:test` tests, strict `tsc`).
 - The `<script lang="ts">` block of every Svelte component type-checks in strict mode, against stand-in declarations for the runes.
 - Svelte templates, `.astro` files and the Astro build have **never been compiled**. Expect a few compile or type errors.
 
@@ -46,8 +46,11 @@ Fix whatever `check` and `build` report. Then open the dev server and compare ea
 ## Architecture
 
 - `src/pages/index.astro` holds the whole page, in order: Hero, `#fit`, `#durable`, `#activities`, `#standalone`, `#timers`, `#signals`, `#humans`, `#updates`, `#saga`, `#later`, `#route`, footer. The section ids are linked from `Nav.astro` and from the fit check's chips, so keep them stable.
+- `src/data/chapters.ts` is the one list of chapters: id, nav label and line colour. `Nav.astro` reads it, and `Section.astro` looks up its colour (and the next chapter's, which its rail blends into) by `id`. Adding a chapter means adding it there too.
+- The hero (`Hero.astro` → `HeroStory` island) is the page's one scroll-driven moment. An inline script in `Hero.astro` sets `html.story` before first paint when the screen is at least 700px tall and reduced motion is off; then the hero pins and scrolling draws its map (`storyState()` in `src/lib/story.ts`). Otherwise it shows the finished picture. Deciding before paint keeps anchor jumps (`#saga`) accurate.
+- `Rail.astro` runs the train on the left rail: it measures sections on load and resize and paints on scroll, using `railState()` in `src/lib/rail.ts`. It sets `html.rail-on`; without it the rail is drawn in full.
 - Static parts are Astro components. Interactive parts are Svelte islands in `src/components/islands/`.
-  - `FitCheck` uses `client:load` (it's near the top). `HeroMap` uses `client:load`. The rest use `client:visible`.
+  - `FitCheck` uses `client:load` (it's near the top). `HeroStory` uses `client:load`. The rest use `client:visible`.
   - Demos autoplay once when their top reaches the upper 60% of the viewport, via the `inview` action in `src/lib/inview.ts`.
 - **Logic stays out of components.** Anything that decides something lives in `src/lib/` as pure, tested TypeScript: `fit.ts` (outcome, route, reasons, chips, path rows), `sketch.ts` (generated Python), `highlight.ts`. Components only render and handle clicks.
 - Content data lives in `src/data/` (`snippets.ts`, `route.ts`).
@@ -70,14 +73,17 @@ Fix whatever `check` and `build` report. Then open the dev server and compare ea
 - Use the tokens in `src/styles/global.css` only. The idea is a transit map: each chapter is a station on a thick rail, and each primitive has one line colour:
   - red = activities (including Standalone)
   - amber = timers, schedules, Start Delay
-  - blue = signals and people
+  - blue (the token name; the hue is cyan) = signals and people
   - green = queries and updates
-  - ink = core concepts (durable execution, compensation, recap)
+  - uv (Temporal UV) = core concepts (fit check, durable execution, compensation, recap), primary buttons, focus ring, the rail train
+  - ink = text, outlines, station rings and selected states (never UV: selection isn't a brand mark)
+- Temporal brand values live only in `--uv-brand`, `--space` and `--offwhite` in `global.css`. The hero is always Space Black: it redefines `--bg`, `--ink`, `--uv` and `--on-line` and sets `color-scheme: dark`, so components inside it need no dark rules of their own.
 - Fonts: Figtree (text and headings) and JetBrains Mono (code).
 - The page must read well in light and dark mode (CSS `light-dark()`). It must not scroll sideways at 360px. Buttons and touch targets are at least 44px.
 - Line colours are fills. Text on a fill uses `--on-line` (or `--on-amber`); red or amber used as small text uses `--red-text` / `--amber-text`, and red on the inverted Event History panel uses `--red-text-inv`. Plain `--red` as 13px text on Platform Grey fails 4.5:1.
 - Wrap snippet lines to about 64 characters so they fit a half-width column. `sketch.test.ts` holds generated code to 72.
-- Don't add Tailwind, UI kits or chart libraries. Hand-drawn SVG sized from `bind:clientWidth`/`clientHeight` is the pattern (see `HeroMap`, `ApprovalFork`).
+- Don't add Tailwind, UI kits or chart libraries. Hand-drawn SVG sized from `bind:clientWidth`/`clientHeight` is the pattern (see `HeroStory`, `ApprovalFork`).
+- Motion: the story hero is the only scroll-driven moment and the train is the only scroll-following element. Don't add scroll reveals, staggers or pinning to chapters.
 
 **Copy**
 - Plain and specific. Sentence-case headings, no emoji, no em-dash asides, no marketing slogans.
