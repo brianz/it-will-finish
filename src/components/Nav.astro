@@ -1,19 +1,23 @@
 ---
-// Chapter links drawn as stations on a line. The current chapter's dot fills in.
+// Chapter links drawn as stations on a line, mirroring the rail down the left of the page:
+// the line is filled in, in each chapter's colour, up to the current station; stations behind you are filled,
+// stations ahead are hollow, and the current chapter's name is a pill in its line colour.
 import { CHAPTERS } from '../data/chapters';
 ---
 
 <nav class="top" aria-label="Chapters">
   <a class="brand" href="#top">It will finish</a>
   <div class="navl scroll" id="navl">
-    {
-      CHAPTERS.map((c) => (
-        <a href={`#${c.id}`} style={`--c:var(--${c.colour})`}>
-          <i />
-          <span>{c.nav}</span>
-        </a>
-      ))
-    }
+    <div class="navt" id="navt">
+      {
+        CHAPTERS.map((c) => (
+          <a href={`#${c.id}`} style={`--c:var(--${c.colour})`} class:list={[{ dk: c.colour === 'amber' }]}>
+            <i />
+            <span>{c.nav}</span>
+          </a>
+        ))
+      }
+    </div>
   </div>
 </nav>
 
@@ -29,41 +33,81 @@ import { CHAPTERS } from '../data/chapters';
     .top { gap: 10px; }
     .brand { font-size: 15px; }
   }
-  .navl { display: flex; flex: 1; position: relative; }
-  .navl::before { content: ''; position: absolute; left: 18px; right: 18px; top: 50%; height: 4px; margin-top: -2px; background: var(--rule); }
+  .navl { display: flex; flex: 1; }
+  /* The track holds the links and both lines, so the lines span the whole strip even when it scrolls. */
+  .navt { display: flex; position: relative; flex: none; }
+  .navt::before, .navt::after { content: ''; position: absolute; left: 14px; top: 50%; height: 4px; margin-top: -2px; }
+  .navt::before { right: 14px; background: var(--rule); }
+  /* The ridden part: --ng is a gradient through each station's colour, laid out at the track's full width by the
+     script, and --nf clips it at the current station. Without the script nothing is filled. */
+  .navt::after { width: var(--nf, 0px); background: var(--ng, none) 0 0 / var(--nw, 100%) 100% no-repeat; transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
   /* When the line runs past either edge, that edge fades so the strip reads as scrollable. */
   .navl.more-r { mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
   .navl.more-l { mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); }
   .navl.more-l.more-r { mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
-  .navl a { flex: none; position: relative; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 7px; white-space: nowrap; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--mute); }
-  .navl i { width: 14px; height: 14px; border-radius: 50%; border: 4px solid var(--c); background: var(--bg); flex: none; }
-  .navl a.on { color: var(--ink); }
+  .navl a { flex: none; position: relative; z-index: 1; display: flex; align-items: center; gap: 3px; min-height: 44px; padding: 0 3px; white-space: nowrap; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--mute); }
+  .navl i { width: 14px; height: 14px; border-radius: 50%; border: 4px solid var(--c); background: var(--bg); flex: none; transition: background-color 0.2s; }
+  /* Every label is a pill-shaped chip on the ground, so the current one can fill without anything shifting. */
+  .navl span { background: var(--bg); padding: 3px 7px; border-radius: 999px; line-height: 1.3; transition: background-color 0.2s, color 0.2s; }
+  .navl a.past i { background: var(--c); }
   .navl a.on i { background: var(--c); }
-  .navl span { background: var(--bg); padding-right: 3px; }
+  .navl a.on span { background: var(--c); color: var(--on-line); font-weight: 700; }
+  .navl a.on.dk span { color: var(--on-amber); }
+  .navl a:hover span { color: var(--ink); }
+  .navl a.on:hover span { color: var(--on-line); }
+  .navl a.on.dk:hover span { color: var(--on-amber); }
 </style>
 
 <script>
   const strip = document.getElementById('navl')!;
-  const links = [...strip.querySelectorAll<HTMLAnchorElement>('a')];
+  const track = document.getElementById('navt')!;
+  const links = [...track.querySelectorAll<HTMLAnchorElement>('a')];
+  const nav = strip.closest('nav')!;
+  let current = -1;
 
   function edges() {
     strip.classList.toggle('more-l', strip.scrollLeft > 1);
     strip.classList.toggle('more-r', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1);
   }
   strip.addEventListener('scroll', edges, { passive: true });
-  new ResizeObserver(edges).observe(strip);
 
+  // The line's colours: each station's colour at its dot, blending into the next station's.
+  const centre = (a: HTMLAnchorElement) => a.offsetLeft + a.querySelector('i')!.offsetLeft + 7;
+  function layout() {
+    const stops = links.map((a) => `${a.style.getPropertyValue('--c')} ${centre(a) - 14}px`);
+    track.style.setProperty('--ng', `linear-gradient(to right, ${stops.join(', ')})`);
+    track.style.setProperty('--nw', `${track.offsetWidth}px`);
+    paint();
+    edges();
+  }
+
+  function paint() {
+    links.forEach((a, i) => {
+      a.classList.toggle('on', i === current);
+      a.classList.toggle('past', current >= 0 && i < current);
+      if (i === current) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+    track.style.setProperty('--nf', current < 0 ? '0px' : `${centre(links[current]) - 14}px`);
+  }
+
+  function setCurrent(i: number) {
+    if (i === current) return;
+    current = i;
+    paint();
+    // Keep the current station in view when the strip scrolls. Only the strip moves, never the page.
+    const a = links[i];
+    if (a && strip.scrollWidth > strip.clientWidth)
+      strip.scrollTo({ left: a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+  }
+
+  // The current chapter is the one crossing the band at 35–40% of the screen: the line the rail train rides on.
   const observer = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
-        for (const a of links) {
-          const on = a.getAttribute('href') === `#${e.target.id}`;
-          a.classList.toggle('on', on);
-          // Keep the current station in view when the strip scrolls. Only the strip moves, never the page.
-          if (on && strip.scrollWidth > strip.clientWidth)
-            strip.scrollTo({ left: a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
-        }
+        // The hero crossing the band means the reader is back above the first chapter.
+        setCurrent(links.findIndex((a) => a.getAttribute('href') === `#${e.target.id}`));
       }
     },
     { rootMargin: '-35% 0px -60% 0px' },
@@ -71,10 +115,15 @@ import { CHAPTERS } from '../data/chapters';
   document.querySelectorAll('section.stop').forEach((s) => observer.observe(s));
 
   // While the hero sits under the nav, the nav wears the hero's dark ground.
-  const nav = strip.closest('nav')!;
   const hero = document.getElementById('top');
-  if (hero)
+  if (hero) {
+    observer.observe(hero);
     new IntersectionObserver(([e]) => nav.classList.toggle('over-hero', e.isIntersecting), {
       rootMargin: `-${nav.offsetHeight}px 0px 0px 0px`,
     }).observe(hero);
+  }
+
+  new ResizeObserver(layout).observe(track);
+  document.fonts?.ready.then(layout);
+  layout();
 </script>

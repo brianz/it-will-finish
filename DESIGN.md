@@ -310,7 +310,7 @@ Sturdy signage: bold 2px outlines, solid fills, high contrast. Each control is r
 
 ### Navigation
 - **Style:** One horizontal line of stations. A 4px Rule line runs behind the links, and each link has a 14px ring dot in its chapter colour plus a 14px label (weight 600, Muted Ink).
-- **Current chapter:** The label turns Core Ink and the dot fills with its line colour. An IntersectionObserver drives this.
+- **Current chapter:** The label becomes a pill filled with its line colour (`--on-line` text, `--on-amber` on amber; weight 700) and gets `aria-current="location"`. Stations behind it are filled, stations ahead stay hollow, and the line is filled in up to the current station, blending through each chapter's colour like the rail. Every label is always a pill-shaped chip on the ground, so the current one fills without anything shifting. The current chapter is the one crossing the band at 35–40% of the screen, the line the rail train rides; over the hero nothing is current. Logic lives in the `Nav.astro` script.
 - **Brand:** "It will finish" on the left, weight 800, 17px. This is where a Temporal logo would go later.
 - **Sticky at every width:** on a phone the station line is the only way around a 20,000px page. Links are 44px tall.
 - **Overflow:** when the line runs past an edge, that edge fades, and the current station is scrolled to the middle of the strip.

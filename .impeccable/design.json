@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T22:44:42.453Z",
+  "generatedAt": "2026-12-10T23:14:31.529Z",
   "title": "Design System: It Will Finish",
   "extensions": {
     "colorMeta": {
@@ -512,9 +512,9 @@
       "name": "Station Nav",
       "kind": "nav",
       "refersTo": null,
-      "description": "Chapter links drawn as stations on one line; the current stop fills.",
+      "description": "Chapter links drawn as stations on one line; the current chapter is a pill in its line colour, stations behind it fill, and the line fills in up to it.",
       "html": "<nav class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\">It will finish</a><div class=\"ds-navl\"><a href=\"#\" style=\"--c:var(--uv, #444ce7)\"><i></i><span>Fit check</span></a><a class=\"ds-on\" href=\"#\" style=\"--c:var(--red, #e6261f)\"><i></i><span>Activities</span></a><a href=\"#\" style=\"--c:var(--amber, #ffb400)\"><i></i><span>Timers</span></a><a href=\"#\" style=\"--c:var(--blue, #0e7490)\"><i></i><span>Signals</span></a><a href=\"#\" style=\"--c:var(--green, #00854b)\"><i></i><span>Updates</span></a></div></nav>",
-      "css": ".ds-nav { display: flex; align-items: center; gap: 18px; padding: 8px 16px; border-bottom: 1px solid var(--rule, #e1e4e8); background: var(--bg, #fff); font-family: Figtree, system-ui, sans-serif; } .ds-brand { font-weight: 800; font-size: 17px; text-decoration: none; color: var(--ink, #121417); white-space: nowrap; } .ds-navl { display: flex; position: relative; overflow-x: auto; } .ds-navl::before { content: \"\"; position: absolute; left: 18px; right: 18px; top: 50%; height: 4px; margin-top: -2px; background: var(--rule, #e1e4e8); } .ds-navl a { position: relative; display: flex; align-items: center; gap: 7px; padding: 10px 9px; white-space: nowrap; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--mute, #596070); } .ds-navl a:hover { color: var(--ink, #121417); } .ds-navl i { width: 14px; height: 14px; border-radius: 50%; border: 4px solid var(--c); background: var(--bg, #fff); flex: none; } .ds-navl span { background: var(--bg, #fff); padding-right: 3px; } .ds-navl a.ds-on { color: var(--ink, #121417); } .ds-navl a.ds-on i { background: var(--c); } .ds-navl a:focus-visible { outline: 3px solid var(--uv, #444ce7); outline-offset: 2px; }"
+      "css": ".ds-nav { display: flex; align-items: center; gap: 18px; padding: 8px 16px; border-bottom: 1px solid var(--rule, #e1e4e8); background: var(--bg, #fff); font-family: Figtree, system-ui, sans-serif; } .ds-brand { font-weight: 800; font-size: 17px; text-decoration: none; color: var(--ink, #121417); white-space: nowrap; } .ds-navl { display: flex; position: relative; overflow-x: auto; } .ds-navl::before { content: \"\"; position: absolute; left: 18px; right: 18px; top: 50%; height: 4px; margin-top: -2px; background: var(--rule, #e1e4e8); } .ds-navl a { position: relative; display: flex; align-items: center; gap: 7px; padding: 10px 9px; white-space: nowrap; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--mute, #596070); } .ds-navl a:hover { color: var(--ink, #121417); } .ds-navl i { width: 14px; height: 14px; border-radius: 50%; border: 4px solid var(--c); background: var(--bg, #fff); flex: none; } .ds-navl span { background: var(--bg, #fff); padding-right: 3px; } .ds-navl span { border-radius: 999px; padding: 3px 7px; } .ds-navl a.ds-on i { background: var(--c); } .ds-navl a.ds-on span { background: var(--c); color: var(--on-line, #fff); font-weight: 700; } .ds-navl a:focus-visible { outline: 3px solid var(--uv, #444ce7); outline-offset: 2px; }"
     },
     {
       "name": "Station Track",
