@@ -75,7 +75,7 @@ reference/prototype.html     The single-file prototype this project was ported f
 
 **GitHub Pages** is set up in `.github/workflows/deploy.yml`. Every push to `main` runs the tests and the type check, builds the site and publishes it to `https://<owner>.github.io/<repo>/`. You can also run it by hand from the Actions tab. One-time setup: in the repo's **Settings → Pages**, set **Source** to **GitHub Actions**.
 
-The sub-path comes from `GITHUB_REPOSITORY`, which GitHub Actions sets, so renaming the repo needs no code change. To serve from a custom domain instead, add the domain in Settings → Pages and set `SITE_URL=https://your.domain` and `BASE_PATH=/` as `env` on the build step. Locally neither is set and the site is served from `/`. Link to files in `public/` through `import.meta.env.BASE_URL`, not a leading `/`, or they break under the sub-path.
+The address comes from the repo's Pages settings at build time (`actions/configure-pages` passes `SITE_URL` and `BASE_PATH` to the build). With a custom domain set in Settings → Pages, the site is built for the domain's root; without one it's built for `/<repo>/`. Changing the domain needs no code change, only a new deploy. Locally neither is set and the site is served from `/`. Link to files in `public/` through `import.meta.env.BASE_URL`, not a leading `/`, or they break under the sub-path.
 
 ## Browser support
 
