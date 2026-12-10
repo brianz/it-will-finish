@@ -92,7 +92,7 @@ a.chip { min-height: 44px; }
 .stop.passed .stn { background: var(--c); }
 .stop.arrive .stn { transform: scale(1.15); }
 /* The train runs under the stations, so it disappears behind each one it passes, as on a real line map. */
-.train { position: fixed; z-index: 0; top: 40%; left: calc(var(--g) + 8px); width: 22px; height: 44px; margin-top: -22px; border-radius: 999px; background: color-mix(in oklab, var(--tc1, var(--uv)), var(--tc2, var(--uv)) var(--tt, 0%)); outline: 3px solid var(--bg); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+.train { position: fixed; z-index: 0; top: 40%; left: calc(var(--g) + 8px); width: 22px; height: 44px; margin-top: -22px; border-radius: 999px; transform: translateY(var(--dy, 0px)); background: color-mix(in oklab, var(--tc1, var(--uv)), var(--tc2, var(--uv)) var(--tt, 0%)); outline: 3px solid var(--bg); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
 .train::after { content: ''; position: absolute; left: 50%; top: 9px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--offwhite); }
 .train.on { opacity: 1; }
 

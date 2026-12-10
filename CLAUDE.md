@@ -17,7 +17,7 @@ Core thesis, which shapes the copy: people know *workflows*, few know *durable e
 
 This project was ported from a working single-file prototype (`reference/prototype.html`) in an environment that **could not install npm packages**. So:
 
-- The pure TypeScript in `src/lib/` and `src/data/` **has been run and tested** (37 passing `node:test` tests, strict `tsc`).
+- The pure TypeScript in `src/lib/` and `src/data/` **has been run and tested** (41 passing `node:test` tests, strict `tsc`).
 - The `<script lang="ts">` block of every Svelte component type-checks in strict mode, against stand-in declarations for the runes.
 - Svelte templates, `.astro` files and the Astro build have **never been compiled**. Expect a few compile or type errors.
 

@@ -42,3 +42,17 @@ export function railState(stops: Stop[], y: number, blend = BLEND): RailState {
   const t = index === stops.length - 1 ? 0 : clamp01((y - (cur.top + cur.height - zone)) / zone);
   return { visible, index, fills, passed, blend: t };
 }
+
+/**
+ * Where the train sits on screen (viewport y). Normally a fixed line (40% of the screen), but the page can run
+ * out of scroll before the end of the last chapter reaches that line. Over the last stretch of scroll the train
+ * runs ahead, so that at the bottom of the page it sits at `end`, the viewport y where the rail finishes.
+ * The stretch is as long as the distance it has to make up, so it catches up at twice the scroll speed.
+ */
+export function trainLine(line: number, end: number, scrollY: number, maxScroll: number): number {
+  const gap = end - line;
+  if (gap <= 0) return line;
+  const remaining = Math.max(0, maxScroll - scrollY);
+  const t = remaining >= gap ? 0 : 1 - remaining / gap;
+  return line + gap * t;
+}

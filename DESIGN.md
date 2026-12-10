@@ -334,6 +334,7 @@ A capsule (22×44px, 16×34px under 600px) in the current line colour, with an O
 - The rail behind the train is drawn in full; the rail ahead is the same gradient at 25% opacity (unridden track).
 - A station fills with its line colour when the train reaches it, with a 200ms pop going forward.
 - The train's colour blends between chapters across the same 180px zone as the rail.
+- At the bottom of the page it reaches the end of the rail: the page runs out of scroll before the Recap rail's end reaches the 40% line, so over that last stretch the train runs ahead at twice the scroll speed (`trainLine()`).
 - It shows only beside a chapter, runs under the station dots, and is hidden from assistive tech.
 Logic: `railState()` in `src/lib/rail.ts`. Without the script, the rail is drawn in full and nothing moves.
 

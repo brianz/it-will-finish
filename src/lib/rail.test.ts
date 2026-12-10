@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { railState, BLEND, type Stop } from './rail';
+import { railState, trainLine, BLEND, type Stop } from './rail';
 
 // Three chapters stacked from y=1000: 1000-2000, 2000-3500, 3500-4000. Stations 80px below each top.
 const stops: Stop[] = [
@@ -59,4 +59,19 @@ test('a chapter shorter than the blend zone blends over its whole height', () =>
 
 test('no chapters: hidden, empty', () => {
   assert.deepEqual(railState([], 10), { visible: false, index: 0, fills: [], passed: [], blend: 0 });
+});
+
+test('the train stays on its line until the last stretch of scroll, then reaches the end of the rail', () => {
+  // Line at 320px; the rail ends 500px down the screen when the page is fully scrolled (max scroll 10000).
+  assert.equal(trainLine(320, 500, 0, 10000), 320);
+  assert.equal(trainLine(320, 500, 10000 - 180, 10000), 320);
+  assert.equal(trainLine(320, 500, 10000 - 90, 10000), 410);
+  assert.equal(trainLine(320, 500, 10000, 10000), 500);
+  // Overscroll (rubber-banding) never pushes it past the end.
+  assert.equal(trainLine(320, 500, 10050, 10000), 500);
+});
+
+test('when the rail already reaches the line, the train never moves off it', () => {
+  assert.equal(trainLine(320, 200, 10000, 10000), 320);
+  assert.equal(trainLine(320, 320, 10000, 10000), 320);
 });

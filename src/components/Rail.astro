@@ -8,7 +8,7 @@
 <div class="train" aria-hidden="true"></div>
 
 <script>
-  import { railState, type Stop } from '../lib/rail';
+  import { railState, trainLine, type Stop } from '../lib/rail';
 
   const train = document.querySelector<HTMLElement>('.train')!;
   const sections = [...document.querySelectorAll<HTMLElement>('main section.stop')];
@@ -23,6 +23,10 @@
     let passed: boolean[] = [];
     let index = -1;
     let raf = 0;
+    // Page y where the last chapter's rail ends, the page's max scroll, and half the train's height.
+    let railEnd = 0;
+    let maxScroll = 0;
+    let half = 0;
 
     // Layout is read here only: on load and whenever a section changes size.
     const measure = () => {
@@ -33,12 +37,20 @@
         return { top: r.top + sy, height: r.height, station: st.top + st.height / 2 + sy };
       });
       colours = sections.map((s) => s.style.getPropertyValue('--c').trim());
+      const last = stops[stops.length - 1];
+      railEnd = last.top + last.height;
+      maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      half = train.offsetHeight / 2;
       schedule();
     };
 
     const paint = () => {
       raf = 0;
-      const s = railState(stops, window.scrollY + window.innerHeight * LINE);
+      const line = window.innerHeight * LINE;
+      // At the bottom of the page the train finishes at the end of the rail, not short of it.
+      const y = trainLine(line, railEnd - maxScroll - half, window.scrollY, maxScroll);
+      train.style.setProperty('--dy', `${(y - line).toFixed(1)}px`);
+      const s = railState(stops, window.scrollY + y);
       train.classList.toggle('on', s.visible);
       sections.forEach((sec, i) => {
         sec.style.setProperty('--f', s.fills[i].toFixed(4));
