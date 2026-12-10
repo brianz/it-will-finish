@@ -13,6 +13,8 @@
   const train = document.querySelector<HTMLElement>('.train')!;
   const sections = [...document.querySelectorAll<HTMLElement>('main section.stop')];
   const LINE = 0.4;
+  // Under reduced motion the train still follows the scroll, but stations fill without the pop.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   if (sections.length) {
     document.documentElement.classList.add('rail-on');
@@ -43,7 +45,7 @@
         if (s.passed[i] !== passed[i]) {
           sec.classList.toggle('passed', s.passed[i]);
           // A short pop when the train arrives going forward, not when it backs out or on first paint.
-          if (s.passed[i] && passed.length) {
+          if (s.passed[i] && passed.length && !calm.matches) {
             sec.classList.add('arrive');
             setTimeout(() => sec.classList.remove('arrive'), 200);
           }

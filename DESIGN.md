@@ -249,7 +249,7 @@ The page is one column of chapters, each hanging off the left rail. A chapter is
 
 Inside a chapter, content is capped at 1240px. Explanations and tools sit side by side in a two-column grid (`1fr` / `1.1fr`, gaps clamp 24px to 56px), with the tool usually on the right, and collapse to one column at 1000px. The fit check uses `1.2fr` / `1fr`, keeps its verdict sticky on wide screens, and below 900px it collapses and shows a floating verdict bar instead. The hero has its own grid: title and lede side by side above 900px, the full-bleed map, then three steps that stack at 980px. On a screen at least 700px tall without reduced motion, the hero pins under the nav for 150svh of scrolling (110svh under 980px) while its map draws; see Motion.
 
-The nav is sticky at every width, with a translucent blurred ground, and its station line scrolls sideways inside itself. The page never scrolls sideways at 360px.
+The nav is sticky at every width, with an opaque ground (Space Black while over the hero), and its station line scrolls sideways inside itself. The page never scrolls sideways at 360px.
 
 Breakpoints in use: 600px (rail, tables, compact nav), 700px (two-up note grid), 900px (fit check, hero), 1000px (two-column chapters).
 
