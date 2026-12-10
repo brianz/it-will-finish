@@ -17,7 +17,15 @@
   --red: light-dark(#e6261f, #ff4b42);
   --blue: light-dark(#0a5cff, #5b93ff);
   --amber: #ffb400;
-  --green: light-dark(#00a05a, #22c07c);
+  --green: light-dark(#00854b, #22c07c);
+  /* Text on a line-colour fill: white on the deeper light-mode fills, night on the brighter dark-mode ones. */
+  --on-line: light-dark(#fff, #0e1116);
+  --on-amber: #121417;
+  /* Line colours used as small text. Plain --red and --amber are fills and rails; as text on Platform Grey they fall short. */
+  --red-text: light-dark(#c8201a, #ff4b42);
+  --amber-text: light-dark(#8a5f00, #ffb400);
+  /* Red text on the inverted (ink) surface takes the other theme's red. */
+  --red-text-inv: light-dark(#ff6b63, #c8201a);
   --g: max(5vw, 16px);
 }
 :root[data-theme='light'] { color-scheme: light; }
@@ -27,7 +35,8 @@
 html { scroll-padding-top: 80px; scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Figtree, system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3, h4 { font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; margin: 0; }
-p { margin: 0 0 0.9em; max-width: 66ch; }
+/* About 70 characters a line: Figtree's 0 is wide, so 1ch is more than an average letter. */
+p { margin: 0 0 0.9em; max-width: 54ch; text-wrap: pretty; }
 a { color: inherit; }
 code, pre { font: 13.5px/1.6 'JetBrains Mono', ui-monospace, Menlo, monospace; }
 pre, .scroll { overflow-x: auto; }
@@ -35,19 +44,28 @@ code { overflow-wrap: anywhere; }
 pre code { overflow-wrap: normal; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 20; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; }
+.skip:focus { top: 10px; }
 
 /* Buttons and small parts */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--ink); background: var(--bg); font-weight: 700; text-decoration: none; font-size: 15px; }
 .btn.pri { background: var(--ink); color: var(--bg); }
 .btn:disabled { opacity: 0.35; cursor: default; }
+/* Pick-one pills (examples, timer lengths). Selected is always an ink fill. */
+.pills > button { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--rule); background: var(--bg); font-weight: 700; font-size: 14px; }
+.pills > button:hover { border-color: var(--mute); }
+.pills > button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .small { font-size: 14px; color: var(--mute); }
-.lede { font-size: 18px; max-width: 62ch; }
+.lede { font-size: 18px; max-width: 48ch; }
 .panel { background: var(--panel); border-radius: 18px; padding: clamp(16px, 2.4vw, 24px); }
-.chip { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 13px; border-radius: 999px; font-weight: 700; font-size: 14px; color: #fff; background: var(--c); text-decoration: none; white-space: nowrap; }
-.chip.dk { color: #121417; }
+.chip { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 13px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--on-line); background: var(--c); text-decoration: none; white-space: nowrap; }
+.chip.dk { color: var(--on-amber); }
 .chip.inv { color: var(--bg); }
+a.chip { min-height: 44px; }
+/* Outlined: the read-only member of a pair (Query beside Update). */
+.chip.ol { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--c); }
 .say { min-height: 3.1em; font-size: 15px; margin: 14px 0 0; line-height: 1.4; }
 .note { border-left: 5px solid var(--c, var(--ink)); padding: 2px 0 2px 14px; font-size: 15px; margin-top: 18px; }
 
@@ -80,18 +98,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Code blocks: label and Copy above, highlighted code below */
 .chd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--mute); }
-.chd button { min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--rule); background: var(--bg); font-weight: 700; font-size: 13px; color: var(--ink); }
-.code { background: var(--panel); border-radius: 14px; padding: 16px 18px; margin: 0; }
-.panel .code { background: var(--bg); }
+/* 44px to touch; the negative margin keeps the label row as compact as before. */
+.chd button { min-height: 44px; margin: -4px 0; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--rule); background: var(--bg); font-weight: 700; font-size: 13px; color: var(--ink); }
+/* A shadow at the right edge shows a block scrolls sideways. The local cover rides at the end of the content,
+   so the shadow hides when there's nothing more to the right, or nothing overflows at all. */
+.code {
+  --cb: var(--panel);
+  border-radius: 14px; padding: 16px 18px; margin: 0;
+  background:
+    linear-gradient(to left, var(--cb) 40%, transparent) right / 40px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right / 16px 100% no-repeat scroll,
+    var(--cb);
+}
+.panel .code { --cb: var(--bg); }
 .code .k { color: var(--blue); font-weight: 600; }
 .code .s { color: light-dark(#b3261e, #ff8f80); }
 .code .c { color: var(--mute); font-style: italic; }
 .code .d { color: light-dark(#00804a, #3fd08f); }
 .code.ann .ln { display: block; margin-left: -18px; padding-left: 13px; border-left: 5px solid transparent; }
-.ln.t-a { border-left-color: var(--red); }
-.ln.t-t { border-left-color: var(--amber); }
-.ln.t-s { border-left-color: var(--blue); }
-.ln.t-u { border-left-color: var(--green); }
+.code.ann .ln.t-a { border-left-color: var(--red); }
+.code.ann .ln.t-t { border-left-color: var(--amber); }
+.code.ann .ln.t-s { border-left-color: var(--blue); }
+.code.ann .ln.t-u { border-left-color: var(--green); }
 
 /* Station tracks shared by the crash demo and the saga demo */
 .track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); position: relative; }
@@ -105,12 +133,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .st.bad .dot { border-color: var(--red); background: var(--red); }
 .st.undone .nm { text-decoration: line-through; color: var(--mute); }
 .st.undone .dot { border-color: var(--mute); background: var(--panel); }
-.st.ud .dot { border-color: var(--red); background: var(--red); }
+/* A finished undo is a finished step: an ink dot on the red-tinted undo track, never failure red. */
+.st.ud .dot { border-color: var(--ink); background: var(--ink); }
 .st.ud .tag { color: var(--ink); font-weight: 600; }
 .st.blank { visibility: hidden; }
 .nm { font-weight: 600; font-size: 14px; line-height: 1.25; }
 .tag { font-size: 13px; color: var(--mute); min-height: 1.3em; line-height: 1.25; }
-.st.bad .tag, .st.crashed .tag { color: var(--red); font-weight: 700; }
+.st.bad .tag, .st.crashed .tag { color: var(--red-text); font-weight: 700; }
 @keyframes pulse { 50% { transform: scale(1.18); } }
 
 /* Tables. Under 600px, .stack tables become one labelled card per row. */

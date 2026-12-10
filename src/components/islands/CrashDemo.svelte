@@ -28,6 +28,7 @@
   let running = $state(false);
   let started = $state(false);
   let note = $state('');
+  let paused = $state(false);
   let historyEl: HTMLOListElement | undefined = $state();
 
   // Engine bookkeeping: not reactive on purpose.
@@ -35,6 +36,8 @@
   let eventId = 0;
   const crashFlag = { P: false, T: false };
   const busy = { P: false, T: false };
+  // Autoplay crashes each lane once, 45% into "Book a courier". Counted in unpaused time, so Pause holds it too.
+  const autoCrash = { P: false, T: false };
   let stepMs = 1500;
 
   const lane = (k: Lane) => (k === 'P' ? plain : temporal);
@@ -42,6 +45,7 @@
     lane(k)[i] = { cls, tag };
   };
   const clear = (k: Lane) => STEPS.forEach((_, i) => mark(k, i, ''));
+  const hold = (ms: number) => wait(ms, () => paused);
   const workerLabel = (k: Lane) => `Worker ${WORKERS[worker[k] % 8]}${down[k] ? ' crashed' : ''}`;
 
   async function scrollHistory() {
@@ -64,20 +68,26 @@
   }
 
   /** Simulated work. Resolves 'crash' if the worker is crashed mid-step, 'stop' if a new run started. */
-  async function work(k: Lane, g: number): Promise<'ok' | 'crash' | 'stop'> {
+  async function work(k: Lane, g: number, i: number): Promise<'ok' | 'crash' | 'stop'> {
     busy[k] = true;
-    const end = performance.now() + stepMs;
-    while (performance.now() < end) {
+    let left = stepMs;
+    while (left > 0) {
+      const t = performance.now();
       await wait(50);
       if (g !== gen) {
         busy[k] = false;
         return 'stop';
+      }
+      if (autoCrash[k] && i === 2 && left <= stepMs * 0.55) {
+        autoCrash[k] = false;
+        crashFlag[k] = true;
       }
       if (crashFlag[k]) {
         crashFlag[k] = false;
         busy[k] = false;
         return 'crash';
       }
+      if (!paused) left -= performance.now() - t;
     }
     busy[k] = false;
     return 'ok';
@@ -93,14 +103,14 @@
     say.P = 'Running on worker A.';
     while (i < STEPS.length) {
       mark('P', i, 'active');
-      const r = await work('P', g);
+      const r = await work('P', g, i);
       if (r === 'stop') return;
       if (r === 'crash') {
         crashed++;
         mark('P', i, 'crashed', 'crashed here');
         down.P = true;
         say.P = `Worker ${WORKERS[worker.P % 8]} crashed during “${STEPS[i][0]}”. The queue retries the job from the top.`;
-        await wait(1500);
+        await hold(1500);
         if (g !== gen) return;
         worker.P++;
         down.P = false;
@@ -141,7 +151,7 @@
         scheduled[i] = true;
       }
       mark('T', i, 'active', attempt > 1 ? `attempt ${attempt}` : '');
-      const r = await work('T', g);
+      const r = await work('T', g, i);
       if (r === 'stop') return;
       if (r === 'crash') {
         const lost = WORKERS[worker.T % 8];
@@ -149,7 +159,7 @@
         down.T = true;
         historyNote(`Worker ${lost} lost. Not an event: the activity attempt times out and is retried.`);
         say.T = `Worker ${lost} crashed. The history is safe on the Temporal Service.`;
-        await wait(1000);
+        await hold(1000);
         if (g !== gen) return;
         worker.T++;
         down.T = false;
@@ -157,12 +167,12 @@
         for (let j = 0; j < i; j++) {
           mark('T', j, 'replay', 'from history');
           flash(j);
-          await wait(reducedMotion() ? 150 : 420);
+          await hold(reducedMotion() ? 150 : 420);
           if (g !== gen) return;
         }
         attempt++;
         say.T = `…skips what already finished and retries “${STEPS[i][0]}” (attempt ${attempt}).`;
-        await wait(600);
+        await hold(600);
         if (g !== gen) return;
         continue;
       }
@@ -180,13 +190,14 @@
     const g = ++gen;
     stepMs = reducedMotion() ? 700 : 1500;
     crashFlag.P = crashFlag.T = false;
+    autoCrash.P = autoCrash.T = auto;
+    paused = false;
     running = true;
     started = true;
     note = auto ? 'Autoplay: we’ll crash it during “Book a courier”.' : '';
     Promise.all([runPlain(g), runTemporal(g)]).then(() => {
       if (g === gen) running = false;
     });
-    if (auto) setTimeout(() => g === gen && crash(), stepMs * 2.45);
   }
 
   function crash() {
@@ -217,6 +228,7 @@
     <div class="ctl">
       <button type="button" class="btn pri" onclick={() => start(false)}>{started ? 'Run it again' : 'Run the order'}</button>
       <button type="button" class="btn" disabled={!running} onclick={crash}>Crash the worker</button>
+      <button type="button" class="btn" disabled={!running} onclick={() => (paused = !paused)}>{paused ? 'Resume' : 'Pause'}</button>
       <span class="small">{note}</span>
     </div>
     {@render laneView('Plain background job', 'P', plain)}
@@ -242,9 +254,9 @@
   .demo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; max-width: 1240px; margin-top: 22px; align-items: start; }
   .lane { background: var(--panel); border-radius: 18px; padding: 18px 18px 14px; margin-bottom: 14px; }
   .lh { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-  .lh h3 { font-size: 19px; }
+  .lh h3 { font-size: 17px; }
   .wk { font-size: 13px; font-weight: 700; padding: 4px 11px; border-radius: 999px; border: 2px solid var(--ink); white-space: nowrap; }
-  .wk.down { border-color: var(--red); color: var(--red); }
+  .wk.down { border-color: var(--red); color: var(--red-text); }
   .hist { background: var(--ink); color: var(--bg); border-radius: 18px; padding: 18px; }
   .hist h3 { font-size: 17px; margin-bottom: 4px; }
   .hist p { font-size: 14px; opacity: 0.75; margin-bottom: 10px; }
@@ -252,7 +264,7 @@
   .hl li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 4px; padding: 5px 6px; border-radius: 6px; transition: background 0.3s; }
   .hl li b { font-weight: 600; }
   .hl li small { display: block; opacity: 0.7; font-size: 13px; }
-  .hl li.hnote { color: var(--red); font-family: Figtree, sans-serif; font-weight: 700; grid-template-columns: minmax(0, 1fr); }
+  .hl li.hnote { color: var(--red-text-inv); font-family: Figtree, sans-serif; font-weight: 700; grid-template-columns: minmax(0, 1fr); }
   .hl li.fl { background: color-mix(in srgb, var(--amber) 55%, transparent); }
   .hl li.empty { opacity: 0.6; grid-template-columns: minmax(0, 1fr); font-family: Figtree, sans-serif; }
   @media (max-width: 1000px) {

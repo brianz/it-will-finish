@@ -1,0 +1,341 @@
+---
+name: It Will Finish
+description: A transit-map guide to Temporal, where each chapter is a station on one thick rail.
+colors:
+  ground: "#ffffff"
+  ground-night: "#0e1116"
+  core-ink: "#121417"
+  core-ink-night: "#eef1f5"
+  muted-ink: "#596070"
+  muted-ink-night: "#9ca4b2"
+  rule: "#e1e4e8"
+  rule-night: "#2a313c"
+  platform: "#f3f4f6"
+  platform-night: "#171c24"
+  activity-red: "#e6261f"
+  activity-red-night: "#ff4b42"
+  timer-amber: "#ffb400"
+  signal-blue: "#0a5cff"
+  signal-blue-night: "#5b93ff"
+  query-green: "#00854b"
+  query-green-night: "#22c07c"
+  text-on-line: "#ffffff"
+  text-on-line-night: "#0e1116"
+  activity-red-text: "#c8201a"
+  activity-red-text-night: "#ff4b42"
+  timer-amber-text: "#8a5f00"
+  timer-amber-text-night: "#ffb400"
+  code-string: "#b3261e"
+  code-string-night: "#ff8f80"
+  code-name: "#00804a"
+  code-name-night: "#3fd08f"
+typography:
+  display:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "clamp(44px, 7vw, 80px)"
+    fontWeight: 800
+    lineHeight: 1.08
+    letterSpacing: "-0.035em"
+  headline:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "clamp(30px, 4vw, 46px)"
+    fontWeight: 800
+    lineHeight: 1.08
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 800
+    lineHeight: 1.08
+    letterSpacing: "-0.02em"
+  lede:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: 1.55
+  body:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.55
+  subhead:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 700
+    lineHeight: 1.3
+  compact:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.4
+  label:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 700
+    lineHeight: 1.25
+  small:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.55
+  code:
+    fontFamily: "'JetBrains Mono', ui-monospace, Menlo, monospace"
+    fontSize: "13.5px"
+    fontWeight: 400
+    lineHeight: 1.6
+rounded:
+  mark: "3px"
+  box: "6px"
+  control: "12px"
+  card: "14px"
+  panel: "18px"
+  pill: "999px"
+spacing:
+  xs: "8px"
+  sm: "12px"
+  md: "20px"
+  lg: "28px"
+  gutter: "max(5vw, 16px)"
+  rail-inset: "64px"
+  chapter: "clamp(44px, 5vw, 80px)"
+components:
+  button-primary:
+    backgroundColor: "{colors.core-ink}"
+    textColor: "{colors.ground}"
+    rounded: "{rounded.pill}"
+    padding: "9px 18px"
+    height: "44px"
+  button-outline:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.core-ink}"
+    rounded: "{rounded.pill}"
+    padding: "9px 18px"
+    height: "44px"
+  button-copy:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.core-ink}"
+    rounded: "{rounded.pill}"
+    padding: "4px 14px"
+    height: "44px"
+  chip-line:
+    backgroundColor: "{colors.activity-red}"
+    textColor: "{colors.text-on-line}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "4px 13px"
+    height: "34px"
+  chip-amber:
+    backgroundColor: "{colors.timer-amber}"
+    textColor: "{colors.core-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "4px 13px"
+    height: "34px"
+  answer-option:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.core-ink}"
+    rounded: "{rounded.control}"
+    padding: "8px 14px"
+    height: "44px"
+  answer-option-selected:
+    backgroundColor: "{colors.core-ink}"
+    textColor: "{colors.ground}"
+    rounded: "{rounded.control}"
+    padding: "8px 14px"
+    height: "44px"
+  panel:
+    backgroundColor: "{colors.platform}"
+    rounded: "{rounded.panel}"
+    padding: "clamp(16px, 2.4vw, 24px)"
+  code-block:
+    backgroundColor: "{colors.platform}"
+    textColor: "{colors.core-ink}"
+    typography: "{typography.code}"
+    rounded: "{rounded.card}"
+    padding: "16px 18px"
+---
+
+# Design System: It Will Finish
+
+## Overview
+
+**Creative North Star: "The Line Map"**
+
+The page is a transit map of Temporal. One thick rail runs down the left edge, and each chapter is a station on it. Every Temporal primitive has its own line colour. When a chapter's rail turns red or amber, the reader knows they have moved from core concepts to Activities or Timers before reading a word. The same language repeats at every scale. The nav is a line of stations. The fit check is a route with branches. The crash and saga demos are tracks whose dots fill in, pulse, turn red or get struck through as the workflow moves. A dot on a line always means a step, and its fill always shows that step's state.
+
+The look is sturdy signage, not decoration. The ground is plain white (near-black at night) with black ink, high-contrast outlines, solid fills for "on", and flat grey platforms holding the interactive parts. The type is one heavy sans for headings and a plain mono for code, and nothing competes with the diagrams. Density is generous: wide chapter padding, text in measured columns of about 66 characters, and each tool beside its explanation on wide screens.
+
+Temporal's official branding will be applied later. The colour roles are written so the hues can change while every role and rule stays the same.
+
+**Key Characteristics:**
+- One thick vertical rail down the left joins every chapter, coloured by that chapter's primitive.
+- Five line colours, each tied to one meaning: core ink, activity red, timer amber, signal blue, query green.
+- Ring dots for steps. Hollow means pending, filled means done, red means failure.
+- Pills for actions, rounded rectangles for containers, circles for state.
+- Flat surfaces. Depth comes from grey platforms, not shadows.
+- Every diagram is hand-drawn SVG or CSS, sized to its container. No chart or UI libraries.
+- Light and dark themes through `light-dark()`, and motion that switches off entirely for reduced-motion users.
+
+## Colors
+
+A black-and-white page where colour belongs to the map. Each hue names a Temporal primitive and appears only where that primitive does.
+
+### Primary
+- **Core Ink** (`core-ink`, night `core-ink-night`): Text, outlines, the rail for core-concept chapters (Fit check, Durable execution, Saga, Recap), filled station dots, selected answers and primary buttons. It is both the page's voice and its "default line".
+
+### Secondary
+- **Activity Red** (`activity-red`, night `activity-red-night`): The Activities and Standalone Activities line: their rails, chips, code-margin ticks and Standalone Activity verdicts. It also marks failure states: crashed and failed stations, anti-pattern markers, warning callouts. Red means "this touches the world, and it can fail".
+- **Timer Amber** (`timer-amber`, the same in both themes): Timers, Schedules and Start Delay. It is bright enough to stay readable on both grounds, so text on amber is always Core Ink.
+- **Signal Blue** (`signal-blue`, night `signal-blue-night`): Signals and people (human in the loop). It is also the focus-ring colour and the keyword colour in code, both of which predate the primitive mapping and stay.
+- **Query Green** (`query-green`, night `query-green-night`): Queries and Updates, and the success state in retry attempts. Light-mode green is deep enough (`#00854b`) to carry white text.
+
+### Text on colour
+The line colours are fills and rails. Small text needs its own values to pass 4.5:1:
+- **Text on a line fill** (`text-on-line`, `--on-line`): white on the light-mode fills, Ground Night on the brighter dark-mode fills. Amber fills always take Core Ink (`--on-amber`).
+- **Red and amber as text** (`activity-red-text` / `--red-text`, `timer-amber-text` / `--amber-text`): failure tags, the crashed-worker badge, failed retry attempts, timer log labels.
+- **Red on the inverted surface** (`--red-text-inv`): the Event History panel is Core Ink, so red text there takes the other theme's red.
+
+### Neutral
+- **Ground** (`ground`, night `ground-night`): Page background, and the background of controls and code that sit inside a platform.
+- **Platform Grey** (`platform`, night `platform-night`): Panels that hold demos, code blocks on the page ground, and card cells. It is the only "raised" surface, and it is raised by tone alone.
+- **Muted Ink** (`muted-ink`, night `muted-ink-night`): Hints, captions, pending station labels, unvisited nav stops and code comments.
+- **Rule** (`rule`, night `rule-night`): Unridden track (the grey line between stations), table borders, unselected control outlines and the nav's base line.
+- **Code String and Code Name** (`code-string`, `code-name` and their night pairs): Syntax colours for string literals and decorated names in Python snippets. Use them only inside code.
+
+### Named Rules
+**The One Line, One Meaning Rule.** Each line colour stands for exactly one primitive family. Never use red, amber, blue or green to decorate, add emphasis or "add some colour". If a new element doesn't belong to a primitive, it is Core Ink.
+
+**The Colour Comes From The Chapter Rule.** Components read their line colour from a `--c` custom property that the enclosing section or element sets (`style="--c:var(--red)"`). Rails, station dots, list markers and chips all inherit it. Don't hard-code a hue inside a component.
+
+**The Swappable Hues Rule.** When Temporal branding lands, change the values of `--ink`, `--red`, `--amber`, `--blue` and `--green` in `global.css`, then recheck the text-on-colour tokens beside them against 4.5:1. Keep the five roles, the role names and every rule above.
+
+## Typography
+
+**Display Font:** Figtree (with system-ui, sans-serif)
+**Body Font:** Figtree (with system-ui, sans-serif)
+**Label/Mono Font:** JetBrains Mono (with ui-monospace, Menlo, monospace)
+
+**Character:** One friendly geometric sans in two voices: extra-bold (800) for headings that read like station names, and regular for plain prose. JetBrains Mono is kept for anything a reader might copy.
+
+### Hierarchy
+- **Display** (800, clamp 44px to 80px, line-height 1.08, tracking -0.035em): The hero title only, "It will finish."
+- **Headline** (800, clamp 30px to 46px, 1.08, -0.02em, max 22ch): Chapter titles. Each sits beside its station dot on the rail.
+- **Title** (800, 22px, 1.08): Sub-headings inside a chapter's columns ("What just happened", "Retries you don't write"), the hero's three h2s and the recap's closing headings. Verdict headings in the fit check step up to clamp 28px to 40px.
+- **Subhead** (700 to 800, 17px, 1.3): Headings inside a panel or demo lane ("Plain background job", "Event History"), fit-check questions, and the brand in the nav.
+- **Lede** (400, 18px, 1.55, max 48ch, about 68 characters): The opening paragraph of each chapter. The hero lede scales from 18px to 21px.
+- **Body** (400, 16px, 1.55, max 54ch, about 70 characters, `text-wrap: pretty`): Prose. Figtree's 0 is wide, so 1ch is more than an average letter.
+- **Compact** (400, 15px, 1.4): Text inside panels, lists, notes, tables and demo captions.
+- **Label** (600 to 700, 13px to 14px): Nav stops, chips, station names, button text, code-block captions.
+- **Small** (400, 14px, Muted Ink): Disclaimers and hints ("Sam and the order are made up").
+- **Code** (JetBrains Mono 400, 13.5px, 1.6): All code, inline and in blocks.
+
+### Named Rules
+**The Two Weights Rule.** Headings are always 800 and prose is always 400. Weights 600 and 700 are only for UI labels and emphasis inside UI. There is no light or medium display type.
+
+**The Sentence Case Rule.** Every heading, button and label is in sentence case. There are no uppercase eyebrows or letter-spaced kickers.
+
+## Layout
+
+The page is one column of chapters, each hanging off the left rail. A chapter is padded `chapter` top and bottom (clamp 44px to 80px), with `gutter` on the right and `gutter + rail-inset` on the left. The rail is a 10px bar at `gutter + 14px`, and the station dot sits on it next to the chapter heading. Under 600px the rail narrows to 8px, the station to 26px, and the left inset to `gutter + 40px`.
+
+Inside a chapter, content is capped at 1240px. Explanations and tools sit side by side in a two-column grid (`1fr` / `1.1fr`, gaps clamp 24px to 56px), with the tool usually on the right, and collapse to one column at 1000px. The fit check uses `1.2fr` / `1fr`, keeps its verdict sticky on wide screens, and below 900px it collapses and shows a floating verdict bar instead. The hero has its own grid: title and lede side by side above 900px, the full-bleed HeroMap, then three columns that stack at 980px.
+
+The nav is sticky at every width, with a translucent blurred ground, and its station line scrolls sideways inside itself. The page never scrolls sideways at 360px.
+
+Breakpoints in use: 600px (rail, tables, compact nav), 700px (two-up note grid), 900px (fit check, hero), 1000px (two-column chapters).
+
+### Named Rules
+**The Rail Rule.** Every chapter hangs off the rail. Content never crosses to the left of the rail, and no full-width band breaks it, except the hero and its map, which come before the line begins.
+
+**The Explain Beside, Stack Below Rule.** On wide screens, a demo sits next to the text that explains it. On narrow screens, the text comes first and the demo follows.
+
+## Elevation & Depth
+
+The system is flat. Depth comes from tone: a Platform Grey panel sits on the white Ground, and anything inside the panel that needs to stand out (code, answer options) goes back to Ground. Borders carry state, not depth. The single shadow in the system is on the floating verdict bar below 900px (`0 6px 20px rgba(0,0,0,0.18)`), because it floats over moving content and must read as detached.
+
+### Named Rules
+**The Flat Platform Rule.** No shadows at rest, on hover or on cards. If something needs to look raised, give it a Platform Grey background. The only exception is a control that floats over scrolling content.
+
+## Shapes
+
+Three shapes, each with one job. **Circles** are state: station dots, nav stops, route dots and list bullets. They are always rings with a thick stroke (4px to 7px) that fill solid when the step is done or current. **Pills** (`pill`) are actions and labels: buttons, chips, copy buttons, example presets and retry-attempt tags. **Rounded rectangles** are containers: panels (`panel`, 18px), code blocks and note cells (`card`, 14px), and answer options and worker boxes (`control`, 12px). Checkboxes use `box` (6px), and the anti-pattern list marker is a 3px-rounded red square (`mark`), the one place a bullet isn't round.
+
+Lines are thick and flat-ended: the chapter rail (10px), the demo track (8px), the nav and fit-check route lines (4px), and the HeroMap's SVG strokes (11px, round joins). In the HeroMap, Workflows is an outlined Core Ink line (a 12px stroke with a Ground core): the idea people already draw, which becomes solid once it merges with Durable execution. It is never blue, because blue means signals. A callout is a 4px to 5px left border in the relevant line colour.
+
+### Named Rules
+**The Ring and Pill Rule.** Circles mean state, pills mean action, rectangles hold things. Don't make a button round or a station square.
+
+## Components
+
+Sturdy signage: bold 2px outlines, solid fills, high contrast. Each control is readable from across a room and makes its state obvious without colour alone.
+
+### Buttons
+- **Shape:** Fully rounded pill (`pill`), 2px border, at least 44px tall.
+- **Primary:** Core Ink fill, Ground text, weight 700, 15px, padding 9px 18px. Used for the main action of a block ("Check if your job fits", "Run the order").
+- **Outline:** Ground fill, Core Ink 2px border and text. Used for every secondary action ("Take the tour", "Crash the worker", "Restart timer").
+- **Disabled:** 35% opacity, default cursor.
+- **Focus:** A 3px Signal Blue outline with a 2px offset. This is global and applies to every focusable element.
+- **Copy:** A smaller pill (36px tall, 13px, 2px Rule border) at the top right of every code block. It reads "Copied" for 1.5 seconds.
+
+### Chips
+- **Style:** Pills filled with their line colour (`--c`) with `--on-line` text, weight 700, 14px. Amber chips use Core Ink text. Chips that are links are 44px tall; legend chips are 34px. An outlined chip (`.chip.ol`, a 2px ring in the line colour) marks the read-only member of a pair: Query beside a solid Update.
+- **Use:** They name which primitive a fit-check result needs and link to its chapter, and they form the legend above the annotated recap code. A chip is a link or a legend, never a filter.
+
+### Answer options (fit check)
+- **Option:** A rounded rectangle (`control`) with a 2px Rule border on Ground, weight 600, 15px, at least 44px tall. Hover strengthens the border to Muted Ink.
+- **Selected:** Solid Core Ink fill with Ground text (`aria-pressed="true"`).
+- **Hallmark card:** A full-width option with a 22px checkbox (`box`), a bold title and a muted 14px explanation. Selected: Core Ink border and a filled checkbox with a tick. "Warning" hallmarks select in Activity Red instead.
+
+### Panels and containers
+- **Corner style:** `panel` (18px) for demo panels, `card` (14px) for code blocks and note cells.
+- **Background:** Platform Grey. Code inside a panel flips to Ground.
+- **Shadow:** None (see Elevation & Depth).
+- **Border:** None. The dark Event History panel in the crash demo is the inverse: a Core Ink fill with Ground text.
+- **Internal padding:** clamp 16px to 24px for panels, 16px 18px for code, 14px 16px for note cells.
+
+### Code blocks
+- **Structure:** A caption row (13px, weight 600, Muted Ink) with a Copy pill, above a `pre.code` block. The markup `.cw > .chd > button[data-copy]` plus `pre.code > code` is required, because one delegated listener handles every Copy button.
+- **Syntax:** Signal Blue keywords (600), Code String literals, Code Name decorators and definitions, and italic Muted Ink comments.
+- **Annotated variant:** Each line gets a 5px left tick in its primitive's line colour, so the recap code reads as a map of which primitive each line uses.
+- **Width:** Snippets are wrapped to fit a half-width column (about 64 characters). A block that still scrolls sideways shows a soft shadow at its right edge, which disappears at the end of the line.
+
+### Navigation
+- **Style:** One horizontal line of stations. A 4px Rule line runs behind the links, and each link has a 14px ring dot in its chapter colour plus a 14px label (weight 600, Muted Ink).
+- **Current chapter:** The label turns Core Ink and the dot fills with its line colour. An IntersectionObserver drives this.
+- **Brand:** "It will finish" on the left, weight 800, 17px. This is where a Temporal logo would go later.
+- **Sticky at every width:** on a phone the station line is the only way around a 20,000px page. Links are 44px tall.
+- **Overflow:** when the line runs past an edge, that edge fades, and the current station is scrolled to the middle of the strip.
+
+### Station track (signature component)
+The crash and saga demos lay steps on a horizontal track: an 8px Rule bar with 34px ring dots (7px stroke) spread evenly along it. Each step has a name (14px, 600) and a status tag (13px, muted). State is carried by the dot:
+- **Pending:** Muted ring on Ground.
+- **Active:** Core Ink ring, pulsing to 118% scale once a second.
+- **Done:** A solid Core Ink dot.
+- **Replayed:** A Core Ink ring with an inner ring on Platform Grey, meaning the result came from history.
+- **Crashed:** An Activity Red ring, with the tag in red and bold.
+- **Failed:** A solid Activity Red dot.
+- **Undone (compensated):** A muted ring on Platform Grey, with the name struck through.
+- **Undo finished:** A solid Core Ink dot on the red-tinted undo track. A finished undo is a success, so it is never failure red.
+
+### The rail and station (chapter frame)
+Each chapter is a `Section` with a 10px rail in its line colour. A 32px station dot (Ground fill, 7px Core Ink ring) sits on the rail beside the chapter heading. The rail's colour changes from chapter to chapter, so scrolling the page reads as riding from one line to the next.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** set the line colour with `--c` on the section or element, and let rails, dots, bullets and chips inherit it.
+- **Do** show step state with ring dots: hollow for pending, filled for done, red for failure, struck through for undone.
+- **Do** keep every control at least 44px tall, and show selection with a solid Core Ink fill plus `aria-pressed`, in every pick-one control (answers, example and timer-length pills, the sort game, demo modes).
+- **Do** draw diagrams as hand-made SVG or CSS sized from the container (`bind:clientWidth`), using the line weights above (11px strokes, 8px tracks, 4px routes).
+- **Do** use `light-dark()` pairs for every colour except Timer Amber, and check both themes.
+- **Do** turn off all animation and transitions under `prefers-reduced-motion`. Demos must still reach their end state, and a time limit the reader must beat is never shortened.
+- **Do** give any demo that moves for more than five seconds a Pause control, and autoplay a demo only once its top is in the upper 60% of the viewport.
+- **Do** keep text in measured columns of about 70 characters: 54ch for body, 48ch for ledes (Figtree's 1ch is wide), 22ch for chapter headlines.
+
+### Don't:
+- **Don't** use a line colour for anything that isn't its primitive: no red "for emphasis", no green "for success" outside retries and queries, no blue decorative accents.
+- **Don't** add shadows, gradients or glows. Depth is Platform Grey, and the floating verdict bar is the only shadow. The one exception is functional: the scroll-edge cues on code blocks and the nav strip, which say there is more to see.
+- **Don't** add Tailwind, UI kits, icon packs or chart libraries.
+- **Don't** set headings in any weight but 800, or in uppercase.
+- **Don't** break the rail with full-width bands below the hero.
+- **Don't** hard-code Temporal brand colours or logos into components. Brand changes happen in the root tokens and the nav's brand slot.

@@ -17,7 +17,8 @@ test('saga body is indented one level inside try', () => {
   const lines = sketch(presetAnswers('order'), 'order').split('\n');
   const t = lines.findIndex((l) => l === '        try:');
   assert.ok(t > 0);
-  assert.ok(lines[t + 1].startsWith('            undo.append('));
+  assert.ok(lines[t + 1].startsWith('            # Register each undo first'));
+  assert.ok(lines[t + 2].startsWith('            undo.append('));
 });
 
 test('standalone activity sketch starts from the client with a business ID', () => {
@@ -43,4 +44,15 @@ test('flip via b2 adds the external-event wait', () => {
   const a = presetAnswers('email');
   a.on = toggled(a.on, 'b2');
   assert.ok(sketch(a, null).includes('self.event_received'));
+});
+
+test('every generated line fits the verdict panel and each call keeps its timeout', () => {
+  for (const k of ['order', 'agent', 'recon', 'email', 'quote'] as const) {
+    const s = sketch(presetAnswers(k), k);
+    for (const l of s.split('\n')) assert.ok(l.length <= 72, `${k}: ${l.length} chars: ${l}`);
+    if (k === 'email' || k === 'quote') continue;
+    const calls = s.match(/execute_activity\(/g)?.length ?? 0;
+    assert.equal(s.match(/start_to_close_timeout=MIN\)/g)?.length, calls, k);
+    assert.ok(s.includes('MIN = timedelta(minutes=1)'), k);
+  }
 });

@@ -33,13 +33,20 @@ const { title, description } = Astro.props;
         if (!button) return;
         const code = button.closest('.cw')?.querySelector<HTMLElement>('code');
         if (!code) return;
+        let ms = 1500;
         try {
           await navigator.clipboard.writeText(code.innerText);
           button.textContent = 'Copied';
         } catch {
-          button.textContent = 'Select and copy';
+          // The clipboard was blocked: select the code so the reader's own copy shortcut works.
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          getSelection()?.removeAllRanges();
+          getSelection()?.addRange(range);
+          button.textContent = 'Couldn’t copy. Code selected';
+          ms = 4000;
         }
-        setTimeout(() => (button.textContent = 'Copy'), 1500);
+        setTimeout(() => (button.textContent = 'Copy'), ms);
       });
     </script>
   </body>

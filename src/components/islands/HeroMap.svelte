@@ -28,6 +28,7 @@
   {#if w > 0 && h > 0}
     <svg role="img" aria-label="Two transit lines, Workflows and Durable execution, merge into one shared line labelled Temporal: durable workflows, which runs on to a station labelled Guaranteed to finish.">
       <path class="lw" d={`M0 ${L.y1}H${L.xa}L${L.xa + L.b1} ${L.ym - g}H${w}`} />
+      <path class="lw-in" d={`M0 ${L.y1}H${L.xa}L${L.xa + L.b1} ${L.ym - g}H${w}`} />
       <path class="ld" d={`M0 ${L.y2}H${L.xa}L${L.xa + L.b2} ${L.ym + g}H${w}`} />
       {#if !L.narrow}
         <circle class="sta" cx={L.mid} cy={L.y1} r="10" />
@@ -56,15 +57,17 @@
   .hfig { position: relative; height: 310px; margin: clamp(20px, 3vw, 36px) 0 8px; }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   path { fill: none; stroke-width: 12; stroke-linejoin: round; }
-  .lw { stroke: var(--blue); }
+  /* Workflows is an outlined ink line: the idea people already draw, not yet durable. Blue is reserved for signals. */
+  .lw { stroke: var(--ink); }
+  .lw-in { stroke: var(--bg); stroke-width: 5; }
   .ld { stroke: var(--ink); }
   .sta, .ix { fill: var(--bg); stroke: var(--ink); stroke-width: 5; }
   text { font: 600 14px Figtree, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
-  text.big { font-size: 20px; font-weight: 800; }
+  text.big { font-size: 22px; font-weight: 800; }
   .pill rect { stroke: none; }
-  .pill.wf rect { fill: var(--blue); }
+  .pill.wf rect { fill: var(--bg); stroke: var(--ink); stroke-width: 3.5; }
   .pill.de rect { fill: var(--ink); }
-  .pill text { font-weight: 700; font-size: 15px; stroke: none; fill: #fff; }
+  .pill text { font-weight: 700; font-size: 15px; stroke: none; fill: var(--ink); }
   .pill.de text { fill: var(--bg); }
   @media (max-width: 600px) {
     .hfig { height: 250px; }

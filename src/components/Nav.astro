@@ -30,14 +30,20 @@ const links: [string, string, string][] = [
 </nav>
 
 <style>
-  .top { display: flex; align-items: center; gap: 18px; padding: 8px var(--g); border-bottom: 1px solid var(--rule); background: var(--bg); z-index: 10; }
-  @media (min-width: 900px) {
-    .top { position: sticky; top: 0; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); }
+  /* Sticky at every width: on a phone the chapter line is the only way around a very long page. */
+  .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 18px; padding: 6px var(--g); border-bottom: 1px solid var(--rule); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); }
+  .brand { display: flex; align-items: center; min-height: 44px; font-weight: 800; text-decoration: none; white-space: nowrap; font-size: 17px; }
+  @media (max-width: 600px) {
+    .top { gap: 10px; }
+    .brand { font-size: 15px; }
   }
-  .brand { font-weight: 800; text-decoration: none; white-space: nowrap; font-size: 17px; }
   .navl { display: flex; flex: 1; position: relative; }
   .navl::before { content: ''; position: absolute; left: 18px; right: 18px; top: 50%; height: 4px; margin-top: -2px; background: var(--rule); }
-  .navl a { flex: none; position: relative; display: flex; align-items: center; gap: 7px; padding: 10px 9px; white-space: nowrap; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--mute); }
+  /* When the line runs past either edge, that edge fades so the strip reads as scrollable. */
+  .navl.more-r { mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+  .navl.more-l { mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); }
+  .navl.more-l.more-r { mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+  .navl a { flex: none; position: relative; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 7px; white-space: nowrap; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--mute); }
   .navl i { width: 14px; height: 14px; border-radius: 50%; border: 4px solid var(--c); background: var(--bg); flex: none; }
   .navl a.on { color: var(--ink); }
   .navl a.on i { background: var(--c); }
@@ -45,12 +51,27 @@ const links: [string, string, string][] = [
 </style>
 
 <script>
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('#navl a')];
+  const strip = document.getElementById('navl')!;
+  const links = [...strip.querySelectorAll<HTMLAnchorElement>('a')];
+
+  function edges() {
+    strip.classList.toggle('more-l', strip.scrollLeft > 1);
+    strip.classList.toggle('more-r', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1);
+  }
+  strip.addEventListener('scroll', edges, { passive: true });
+  new ResizeObserver(edges).observe(strip);
+
   const observer = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
-        for (const a of links) a.classList.toggle('on', a.getAttribute('href') === `#${e.target.id}`);
+        for (const a of links) {
+          const on = a.getAttribute('href') === `#${e.target.id}`;
+          a.classList.toggle('on', on);
+          // Keep the current station in view when the strip scrolls. Only the strip moves, never the page.
+          if (on && strip.scrollWidth > strip.clientWidth)
+            strip.scrollTo({ left: a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+        }
       }
     },
     { rootMargin: '-35% 0px -60% 0px' },

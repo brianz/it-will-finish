@@ -1,7 +1,6 @@
 <script lang="ts">
   // Human in the loop: a reviewer's signal races a 48-hour timer. Whichever wins picks the branch.
   import { inview } from '../../lib/inview';
-  import { reducedMotion } from '../../lib/motion';
 
   type Path = 'approve' | 'reject' | 'timeout';
   const OUTCOMES: Record<Path, string> = {
@@ -14,8 +13,10 @@
   let h = $state(0);
   let path = $state<Path | null>(null);
   let left = $state(1); // share of the 48 hours still left
+  let paused = $state(false);
   let raf = 0;
-  let t0 = 0;
+  let elapsed = 0; // unpaused milliseconds since the review started
+  let last = 0;
 
   const F = $derived.by(() => {
     const narrow = w < 520;
@@ -36,8 +37,11 @@
   }
 
   function frame() {
-    const total = reducedMotion() ? 3000 : 9000;
-    left = Math.max(0, 1 - (performance.now() - t0) / total);
+    // Nine seconds stand for 48 hours. Reduced motion doesn't shorten it: it's the reader's time to decide (WCAG 2.2.1).
+    const now = performance.now();
+    if (!paused) elapsed += now - last;
+    last = now;
+    left = Math.max(0, 1 - elapsed / 9000);
     if (left <= 0) choose('timeout');
     else if (!path) raf = requestAnimationFrame(frame);
   }
@@ -46,7 +50,9 @@
     cancelAnimationFrame(raf);
     path = null;
     left = 1;
-    t0 = performance.now();
+    elapsed = 0;
+    last = performance.now();
+    paused = false;
     raf = requestAnimationFrame(frame);
   }
 
@@ -76,6 +82,7 @@
   <div class="ctl">
     <button type="button" class="btn pri" disabled={!!path} onclick={() => choose('approve')}>Approve</button>
     <button type="button" class="btn" disabled={!!path} onclick={() => choose('reject')}>Reject</button>
+    <button type="button" class="btn" disabled={!!path} onclick={() => (paused = !paused)}>{paused ? 'Start the clock' : 'Stop the clock'}</button>
     <button type="button" class="btn" onclick={start}>Start over</button>
   </div>
   <p class="out" aria-live="polite">{path ? OUTCOMES[path] : 'Waiting for a reviewer. Do nothing and watch the deadline win.'}</p>

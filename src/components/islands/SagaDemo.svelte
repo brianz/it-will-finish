@@ -26,7 +26,7 @@
 
   async function run(f: number) {
     const g = ++gen;
-    const T = reducedMotion() ? 150 : 850;
+    const T = reducedMotion() ? 150 : 800; // the longest path is six steps: 4.8s, under WCAG 2.2.2's five
     failAt = f;
     steps = fresh();
     undo = freshUndo();
@@ -63,7 +63,7 @@
 <div class="panel" use:inview={() => run(2)}>
   <div class="ctl">
     {#each CHOICES as [f, label] (f)}
-      <button type="button" class="btn" class:pri={failAt === f} onclick={() => run(f)}>{label}</button>
+      <button type="button" class="btn" class:pri={failAt === f} aria-pressed={failAt === f ? 'true' : 'false'} onclick={() => run(f)}>{label}</button>
     {/each}
   </div>
   <p class="label">Steps</p>

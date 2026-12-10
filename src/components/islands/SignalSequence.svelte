@@ -50,7 +50,7 @@
     shown = 0;
     done = false;
     for (let i = 0; i < ORDER[m].length; i++) {
-      await wait(reducedMotion() ? 120 : 850);
+      await wait(reducedMotion() ? 120 : 800); // six rows: 4.8s, under WCAG 2.2.2's five
       if (g !== gen) return;
       shown = i + 1;
     }
@@ -60,8 +60,8 @@
 
 <div class="panel" use:inview={() => play('late')}>
   <div class="ctl">
-    <button type="button" class="btn" class:pri={mode === 'late'} onclick={() => play('late')}>Play: callback comes later</button>
-    <button type="button" class="btn" class:pri={mode === 'early'} onclick={() => play('early')}>Play: callback comes early</button>
+    <button type="button" class="btn" class:pri={mode === 'late'} aria-pressed={mode === 'late' ? 'true' : 'false'} onclick={() => play('late')}>Play: callback comes later</button>
+    <button type="button" class="btn" class:pri={mode === 'early'} aria-pressed={mode === 'early' ? 'true' : 'false'} onclick={() => play('early')}>Play: callback comes early</button>
   </div>
   <div class="seq">
     <div class="heads"><span>Workflow</span><span>Your API</span><span>Courier</span></div>
@@ -92,18 +92,19 @@
   .seq { position: relative; padding-top: 40px; margin-top: 6px; }
   .heads { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; font-weight: 800; font-size: 15px; }
   .life { position: absolute; top: 34px; bottom: 0; width: 2px; margin-left: -1px; background: var(--rule); }
-  .row { position: relative; height: 74px; opacity: 0.2; transition: opacity 0.35s; }
-  .row.on { opacity: 1; }
-  .row.ka { color: var(--red); }
-  .row.ks { color: var(--blue); }
-  .row.kh { color: var(--ink); }
-  .bar { position: absolute; top: 30px; height: 4px; background: currentColor; border-radius: 2px; }
+  /* A row not reached yet is drawn like unridden track: Rule-grey arrow, muted (still readable) text. */
+  .row { position: relative; height: 74px; color: var(--rule); transition: color 0.35s; }
+  .row.on.ka { color: var(--red-text); }
+  .row.on.ks { color: var(--blue); }
+  .row.on.kh { color: var(--ink); }
+  .bar { position: absolute; top: 30px; height: 4px; background: currentColor; border-radius: 3px; }
   .bar.dash { background: none; border-top: 4px dashed currentColor; height: 0; }
   .bar::after { content: ''; position: absolute; top: -8px; border: 10px solid transparent; }
   .bar.dash::after { top: -12px; }
   .bar.r::after { right: -14px; border-left-color: currentColor; }
   .bar.l::after { left: -14px; border-right-color: currentColor; }
-  .lab { position: absolute; top: 4px; font: 600 13px/1.3 'JetBrains Mono', ui-monospace, monospace; white-space: nowrap; color: var(--ink); }
+  .lab { position: absolute; top: 4px; font: 600 13px/1.3 'JetBrains Mono', ui-monospace, monospace; white-space: nowrap; color: var(--mute); transition: color 0.35s; }
+  .row.on .lab { color: var(--ink); }
   .lab.p { font-family: Figtree, sans-serif; font-size: 14px; }
   .ev { position: absolute; top: 40px; font-size: 13px; color: var(--mute); white-space: nowrap; }
   .loop { position: absolute; top: 21px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; border: 4px solid currentColor; background: var(--panel); }

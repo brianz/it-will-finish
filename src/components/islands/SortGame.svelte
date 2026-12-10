@@ -51,13 +51,15 @@
   .score { font-size: 14px; margin: 8px 0 0; color: var(--mute); }
   .score b { color: var(--ink); }
   .sort { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
-  .sort li { background: var(--panel); border-radius: 14px; padding: 12px 14px; border-left: 6px solid transparent; }
-  .sort li.ok { border-left-color: var(--green); }
-  .sort li.no { border-left-color: var(--red); }
-  .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  /* The result is the whole card's edge plus the words Right / Not quite, never a side stripe. */
+  .sort li { background: var(--panel); border-radius: 14px; padding: 12px 14px; border: 2px solid transparent; }
+  .sort li.ok { border-color: var(--green); }
+  .sort li.no { border-color: var(--red); }
+  /* Buttons always sit under the code, so they don't jump between rows of different lengths. */
+  .row { display: grid; gap: 8px; justify-items: start; }
   .row code { font-size: 13.5px; font-weight: 600; }
   .pick { display: flex; gap: 6px; }
-  .pick button { min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 2px solid var(--rule); background: var(--bg); font-weight: 700; font-size: 14px; }
+  .pick button { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 2px solid var(--rule); background: var(--bg); font-weight: 700; font-size: 14px; }
   .pick button[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .why { font-size: 14px; margin: 8px 0 0; color: var(--mute); }
   .why b { color: var(--ink); }

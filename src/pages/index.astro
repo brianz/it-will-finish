@@ -22,13 +22,16 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
 ---
 
 <Base title="It Will Finish" description={description}>
+  <a class="skip" href="#main">Skip to content</a>
   <Nav />
   <Hero />
+
+  <main id="main">
 
   <Section id="fit" title="Is it Temporal-shaped?">
     <p class="lede">
       Three questions sort a job into a Workflow, a Standalone Activity, or “you probably don’t need Temporal”. Then the hallmarks confirm it,
-      and the anti-patterns keep you out of trouble. Answer for one job you have in mind, or load an example.
+      and the anti-patterns keep you out of trouble. Answer for one job you have in mind.
     </p>
     <FitCheck client:load />
   </Section>
@@ -256,7 +259,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
           <div><b>Owning team</b>A Workflow or activity, then the legacy API</div>
         </div>
         <h4>Reach for it when</h4>
-        <ul class="lst">
+        <ul class="lst" style="--c:var(--ink)">
           <li><span>A modern interface has to call an unstable legacy API. Expose SubmitOrder; put the legacy call in an activity with retries and timeouts.</span></li>
           <li><span>A monolith holds logic worth exposing, like CalculateQuote. Wrap it, keep the contract, and replace the implementation bit by bit.</span></li>
           <li><span>The caller doesn’t run Workflows. A backend or script can invoke a Standalone Nexus Operation through the SDK client (Public Preview).</span></li>
@@ -317,6 +320,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
       </div>
     </div>
   </Section>
+  </main>
 
   <footer class="foot">
     <p>
@@ -328,7 +332,7 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
 
 <style>
   .two.explain { margin-top: 36px; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); }
-  .explain h3 { font-size: 24px; margin-bottom: 12px; }
+  .explain h3 { font-size: 22px; margin-bottom: 12px; }
   .gap { margin-top: 28px; }
   .gap-sm { margin-top: 14px; }
   .panel :global(.cw) { margin-top: 4px; }
@@ -340,14 +344,14 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
   .cheat td:first-child { font-weight: 600; }
   .cheat td:nth-child(2) { white-space: nowrap; }
   .end { max-width: 1240px; }
-  .end h3 { font-size: 24px; margin: 40px 0 12px; }
+  .end h3 { font-size: 22px; margin: 40px 0 12px; }
   .flow { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr); align-items: stretch; gap: 6px; margin: 12px 0 16px; }
   .flow div { border: 2px solid var(--ink); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.35; background: var(--bg); }
   .flow div b { display: block; font-size: 15px; margin-bottom: 2px; }
   .flow div.k { background: var(--ink); color: var(--bg); }
   .flow i { align-self: center; justify-self: center; width: 0; height: 0; border: 9px solid transparent; border-left: 12px solid var(--ink); margin-left: 8px; }
   .foot { padding: 28px var(--g) 40px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--mute); }
-  .foot p { max-width: 80ch; margin: 0; }
+  .foot p { margin: 0; }
   @media (max-width: 1000px) {
     .two.explain { grid-template-columns: minmax(0, 1fr); }
   }

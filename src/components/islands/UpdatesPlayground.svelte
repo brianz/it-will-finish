@@ -58,7 +58,7 @@
     {#each facts as [term, value] (term)}<dt>{term}</dt><dd>{value}</dd>{/each}
   </dl>
   <div class="calls">
-    <button type="button" class="call" onclick={query}><span class="chip" style:--c={COLOUR.Query}>Query</span><code>get_status()</code></button>
+    <button type="button" class="call" onclick={query}><span class="chip ol" style:--c={COLOUR.Query}>Query</span><code>get_status()</code></button>
     <button type="button" class="call" onclick={signal}><span class="chip" style:--c={COLOUR.Signal}>Signal</span><code>add_gift_note("Happy birthday!")</code></button>
     <button type="button" class="call" onclick={update}><span class="chip" style:--c={COLOUR.Update}>Update</span><code>change_address("12 Elm St")</code></button>
   </div>
@@ -69,7 +69,7 @@
   <ol class="feed" aria-live="polite">
     {#each feed as e, i (i)}
       <li>
-        <span class="chip mini" style:--c={COLOUR[e.kind]}>{e.kind}</span>
+        <span class="chip mini" class:ol={e.kind === 'Query'} style:--c={COLOUR[e.kind]}>{e.kind}</span>
         <code>{e.call}</code> → {e.reply}
         <span class="fx">{e.effect}</span>
       </li>
@@ -90,6 +90,6 @@
   .feed { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
   .feed li { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.4; }
   .feed code { font-size: 13px; }
-  .mini { min-height: 24px; font-size: 12px; padding: 1px 9px; }
+  .mini { min-height: 24px; font-size: 13px; padding: 1px 9px; }
   .fx { color: var(--mute); display: block; }
 </style>

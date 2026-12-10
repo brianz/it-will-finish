@@ -16,15 +16,15 @@ import HeroMap from './islands/HeroMap.svelte';
   <HeroMap client:load />
   <div class="hin three">
     <div>
-      <h3><i style="--c:var(--blue)"></i>Workflows</h3>
+      <h2><i class="ol"></i>Workflows</h2>
       <p>Everyone already draws these: do this, then that, wait for approval, try again if it fails. Teams usually build them out of queues, cron jobs, status columns and retry loops.</p>
     </div>
     <div>
-      <h3><i style="--c:var(--ink)"></i>Durable execution</h3>
+      <h2><i style="--c:var(--ink)"></i>Durable execution</h2>
       <p>The part most people haven’t heard of. Your code’s progress is recorded step by step, so if the process dies, another one picks up exactly where it stopped. Nothing repeats, nothing is skipped.</p>
     </div>
     <div>
-      <h3><i class="both"></i>Temporal is both</h3>
+      <h2><i class="both"></i>Temporal is both</h2>
       <p>Write the workflow as ordinary code. Temporal makes every line of it durable, so the job runs to the end, whether that takes two seconds or two months.</p>
     </div>
   </div>
@@ -41,9 +41,10 @@ import HeroMap from './islands/HeroMap.svelte';
     .lede { margin-bottom: 18px; }
   }
   .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); padding-bottom: clamp(36px, 5vw, 64px); }
-  .three h3 { font-size: 20px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
-  .three h3 i { width: 18px; height: 18px; border-radius: 50%; border: 5px solid var(--c); flex: none; }
-  .three h3 i.both { border-color: var(--blue); background: var(--ink); }
+  .three h2 { font-size: 22px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+  .three h2 i { width: 18px; height: 18px; border-radius: 50%; border: 5px solid var(--c); flex: none; }
+  .three h2 i.ol { border-style: double; border-width: 6px; }
+  .three h2 i.both { background: var(--ink); }
   .three p { margin: 0; }
   @media (max-width: 980px) {
     .three { grid-template-columns: minmax(0, 1fr); }

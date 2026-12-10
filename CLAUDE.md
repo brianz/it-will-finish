@@ -17,7 +17,7 @@ Core thesis, which shapes the copy: people know *workflows*, few know *durable e
 
 This project was ported from a working single-file prototype (`reference/prototype.html`) in an environment that **could not install npm packages**. So:
 
-- The pure TypeScript in `src/lib/` and `src/data/` **has been run and tested** (18 passing `node:test` tests, strict `tsc`).
+- The pure TypeScript in `src/lib/` and `src/data/` **has been run and tested** (25 passing `node:test` tests, strict `tsc`).
 - The `<script lang="ts">` block of every Svelte component type-checks in strict mode, against stand-in declarations for the runes.
 - Svelte templates, `.astro` files and the Astro build have **never been compiled**. Expect a few compile or type errors.
 
@@ -48,11 +48,13 @@ Fix whatever `check` and `build` report. Then open the dev server and compare ea
 - `src/pages/index.astro` holds the whole page, in order: Hero, `#fit`, `#durable`, `#activities`, `#standalone`, `#timers`, `#signals`, `#humans`, `#updates`, `#saga`, `#later`, `#route`, footer. The section ids are linked from `Nav.astro` and from the fit check's chips, so keep them stable.
 - Static parts are Astro components. Interactive parts are Svelte islands in `src/components/islands/`.
   - `FitCheck` uses `client:load` (it's near the top). `HeroMap` uses `client:load`. The rest use `client:visible`.
-  - Demos autoplay once when 30% visible, via the `inview` action in `src/lib/inview.ts`.
+  - Demos autoplay once when their top reaches the upper 60% of the viewport, via the `inview` action in `src/lib/inview.ts`.
 - **Logic stays out of components.** Anything that decides something lives in `src/lib/` as pure, tested TypeScript: `fit.ts` (outcome, route, reasons, chips, path rows), `sketch.ts` (generated Python), `highlight.ts`. Components only render and handle clicks.
 - Content data lives in `src/data/` (`snippets.ts`, `route.ts`).
 - Copy buttons: every code block uses the markup `.cw > .chd > button[data-copy]` plus `pre.code > code`. One delegated listener in `Base.astro` handles all of them, including ones that islands render. Use `CodeBlock.astro` in Astro and `CodeView.svelte` inside islands.
-- Fit-check answers persist in `localStorage` under `iwf-fit2`. If you change the answer shape, bump the key or migrate the old shape.
+- Fit-check answers persist in `localStorage` under `iwf-fit3` (`STORE_KEY` in `fit.ts`), as `{ A, cur, stash }`: the answers on screen, the example they came from, and the reader's own answers set aside while an example or shared link is showing. `restoreSaved()` migrates `iwf-fit2`. If you change the answer shape, bump the key and extend `restoreSaved()`.
+- To keep the column short, the fit check folds the last two Workflow hallmarks, the add-ons and the anti-patterns behind `<details>`. `unfold()` opens exactly the groups with something ticked whenever the answers are replaced as a whole (an example, a shared link, a restore, Start over); it never reopens a group the reader closed.
+- The fit check starts empty. Loading an example, a shared link (`#fit=<encoded answers>`, see `encodeAnswers`) or Start over never discards the reader's own answers; they go to `stash`, and "Back to your earlier answers" swaps them back.
 
 ## Conventions
 
@@ -60,7 +62,9 @@ Fix whatever `check` and `build` report. Then open the dev server and compare ea
 - Svelte 5 runes only: `$state`, `$derived`, `$derived.by`, `$effect`, `$props`. Use event attributes (`onclick={...}`) and snippets. No `export let`, `on:click`, slots or stores.
 - Write `aria-pressed={cond ? 'true' : 'false'}` explicitly.
 - Use `class:name={...}` directives, not interpolated class names, for any class that scoped CSS targets, so Svelte doesn't prune the selector.
-- Long-running demo loops use a generation counter (`gen`) so a restart or unmount stops them, and clean up `requestAnimationFrame` in `onDestroy`.
+- Long-running demo loops use a generation counter (`gen`) so a restart or unmount stops them, and cancel `requestAnimationFrame` in an `$effect` teardown (`$effect(() => () => cancelAnimationFrame(raf))`), not `onDestroy`: Svelte 5 runs `onDestroy` during server rendering, where browser globals don't exist.
+- A demo that moves for more than five seconds needs a Pause control (WCAG 2.2.2). Pass a paused getter to `wait(ms, () => paused)` from `src/lib/motion.ts`, and in `requestAnimationFrame` loops count only unpaused time. Don't schedule demo events with wall-clock `setTimeout`, or Pause won't hold them. Reduced motion may speed a demo up, but never shortens a time limit the reader has to beat.
+- Pick-one buttons get `aria-pressed` and the Core Ink fill. Use the global `.pills` class for pill-shaped pick-one rows.
 
 **Design**
 - Use the tokens in `src/styles/global.css` only. The idea is a transit map: each chapter is a station on a thick rail, and each primitive has one line colour:
@@ -71,6 +75,8 @@ Fix whatever `check` and `build` report. Then open the dev server and compare ea
   - ink = core concepts (durable execution, compensation, recap)
 - Fonts: Figtree (text and headings) and JetBrains Mono (code).
 - The page must read well in light and dark mode (CSS `light-dark()`). It must not scroll sideways at 360px. Buttons and touch targets are at least 44px.
+- Line colours are fills. Text on a fill uses `--on-line` (or `--on-amber`); red or amber used as small text uses `--red-text` / `--amber-text`, and red on the inverted Event History panel uses `--red-text-inv`. Plain `--red` as 13px text on Platform Grey fails 4.5:1.
+- Wrap snippet lines to about 64 characters so they fit a half-width column. `sketch.test.ts` holds generated code to 72.
 - Don't add Tailwind, UI kits or chart libraries. Hand-drawn SVG sized from `bind:clientWidth`/`clientHeight` is the pattern (see `HeroMap`, `ApprovalFork`).
 
 **Copy**
@@ -82,7 +88,7 @@ Fix whatever `check` and `build` report. Then open the dev server and compare ea
 
 Readers copy these snippets, so they must be correct for the **Temporal Python SDK**:
 
-- `workflow.execute_activity(fn, arg, start_to_close_timeout=...)`: a timeout (start-to-close or schedule-to-close) is required.
+- `workflow.execute_activity(fn, arg, start_to_close_timeout=...)`: a timeout (start-to-close or schedule-to-close) is required. Every snippet that uses `MIN` defines it (`MIN = timedelta(minutes=1)`), so a copied snippet doesn't raise `NameError`.
 - Durable sleep is `await workflow.sleep(timedelta(...))`, not `asyncio.sleep` or `time.sleep`.
 - `workflow.wait_condition(fn, timeout=...)` raises `asyncio.TimeoutError` when the timeout wins.
 - Handlers are `@workflow.signal`, `@workflow.query` and `@workflow.update`. Validators use `@<update>.validator`, must not mutate state or block, and reject by raising. A rejected update is not written to history.
@@ -98,12 +104,11 @@ Readers copy these snippets, so they must be correct for the **Temporal Python S
 2. Update `fit.test.ts`. It pins the outcome of every example preset (order, agent, recon → Workflow; email, quote → Standalone Activity; clicks, auto → not Temporal).
 3. Run `npm test` and `npm run check`.
 
-The decision tree is: must it finish (no → not Temporal) → has a middle (yes → Workflow) → safe to retry from scratch (yes → Standalone Activity, no → Workflow in steps). On the Standalone Activity branch, ticking any "really a Workflow" check flips the outcome to "A Workflow after all".
+The decision tree is: must it finish (no → not Temporal) → has a middle (yes → Workflow) → safe to retry from scratch (yes → Standalone Activity, no → Workflow in steps). On the Standalone Activity branch, ticking any "really a Workflow" check flips the outcome to "A Workflow after all". On the Workflow branch, two anti-patterns question the verdict without changing the outcome: a3 (the caller waits and already handles failure) gives "Check the fit first", and a1 (really one activity) gives "Maybe a Standalone Activity". The other anti-patterns are warnings only.
 
 ## Backlog ideas
 
 - SDK language tabs (TypeScript, Go, Java, .NET) for every snippet. Keep one source of truth per snippet per language in `src/data/`.
 - Playwright smoke tests: each demo runs, no console errors, no sideways scroll at 390px.
-- An accessibility pass (keyboard order through the fit check, live-region noise).
+- A screen-reader pass on real devices (VoiceOver, NVDA). Contrast, targets, pressed states, landmarks, live regions and pause controls were fixed and checked in headless Chrome only.
 - An Open Graph image and per-section share links (`#fit`, `#saga`, …).
-- An optional "share my answers" link that encodes the fit-check state in the URL hash.

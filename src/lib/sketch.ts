@@ -26,13 +26,14 @@ function activitySketch(a: FitAnswers, p: Partial<Preset>): string {
     'handle = await client.start_activity(',
     `    ${fn},`,
     `    args=[${p.arg ?? 'job_id'}],`,
-    `    id=f"${key}",  # business ID: addressable, deduplicated`,
+    '    # The business ID makes it addressable and deduplicated',
+    `    id=f"${key}",`,
     `    task_queue="${p.taskQueue ?? 'jobs'}",`,
     '    start_to_close_timeout=timedelta(minutes=5),',
     ')',
   ];
-  if (isOn(a, 's4')) L.push('', '# Anyone can check on it later by ID', `handle = client.get_activity_handle(activity_id=f"${key}")`, 'result = await handle.result()');
-  if (isOn(a, 'x1')) L.push('', '# Recurring? Schedules start a Workflow on each run: docs.temporal.io/schedule');
+  if (isOn(a, 's4')) L.push('', '# Anyone can check on it later by ID', 'handle = client.get_activity_handle(', `    activity_id=f"${key}")`, 'result = await handle.result()');
+  if (isOn(a, 'x1')) L.push('', '# Recurring? Schedules start a Workflow on each run:', '# docs.temporal.io/schedule');
   if (isOn(a, 'x3')) L.push('', '# Offer it to other teams as a Nexus operation: docs.temporal.io/nexus');
   return L.join('\n');
 }
@@ -47,7 +48,8 @@ function workflowSketch(a: FitAnswers, p: Partial<Preset>): string {
   const timer = e('wt');
   const talk = e('w4');
   const track = e('w6') || talk;
-  const act = (fn: string) => `await workflow.execute_activity(${fn}, job, start_to_close_timeout=MIN)`;
+  // Two lines, so the call fits the narrow verdict panel.
+  const act = (fn: string) => [`await workflow.execute_activity(`, `    ${fn}, job, start_to_close_timeout=MIN)`];
 
   const L = ['import asyncio', 'from datetime import timedelta', 'from temporalio import workflow'];
   if (saga) L.push('from temporalio.exceptions import ActivityError');
@@ -59,28 +61,29 @@ function workflowSketch(a: FitAnswers, p: Partial<Preset>): string {
 
   // Body lines, relative to the method's indentation.
   const B: string[] = [];
-  if (saga) B.push('undo.append(undo_first_step)  # register first, in case the step half-succeeds');
-  B.push(act('first_step'));
+  if (saga) B.push('# Register each undo first, in case the step half-succeeds', 'undo.append(undo_first_step)');
+  B.push(...act('first_step'));
   if (saga) B.push('undo.append(undo_second_step)');
-  B.push(act('second_step'));
-  if (event) B.push('', '# Wait for the other system; your webhook handler sends the signal', 'await workflow.wait_condition(lambda: self.event_received)');
+  B.push(...act('second_step'));
+  if (event) B.push('', '# Wait for the other system. Your webhook handler', '# sends the signal.', 'await workflow.wait_condition(lambda: self.event_received)');
   if (person)
     B.push(
       '',
       '# Wait for a person; escalate after two days',
       'try:',
       '    await workflow.wait_condition(',
-      '        lambda: self.decision is not None, timeout=timedelta(days=2))',
+      '        lambda: self.decision is not None,',
+      '        timeout=timedelta(days=2))',
       'except asyncio.TimeoutError:',
-      '    ' + act('escalate'),
+      ...act('escalate').map((l) => '    ' + l),
     );
   if (timer) B.push('', '# Durable timer: no worker is busy while this waits', 'await workflow.sleep(timedelta(days=30))');
-  B.push('', act('final_step'));
+  B.push('', ...act('final_step'));
 
   if (saga) {
     L.push(I + 'undo = []', I + 'try:');
     B.forEach((l) => L.push(l ? I + '    ' + l : ''));
-    L.push(I + 'except ActivityError:', I + '    for step in reversed(undo):', I + '        await workflow.execute_activity(step, job, start_to_close_timeout=MIN)', I + '    raise');
+    L.push(I + 'except ActivityError:', I + '    for step in reversed(undo):', I + '        await workflow.execute_activity(', I + '            step, job, start_to_close_timeout=MIN)', I + '    raise');
   } else {
     B.forEach((l) => L.push(l ? I + l : ''));
   }
@@ -107,10 +110,12 @@ function workflowSketch(a: FitAnswers, p: Partial<Preset>): string {
     L.push(
       '',
       '# Start it with the business ID: one open run per entity',
-      `# await client.start_workflow(${name}.run, job, id=f"${p.idPrefix ?? 'job'}-{job.id}", task_queue="${p.taskQueue ?? 'work'}")`,
+      '# await client.start_workflow(',
+      `#     ${name}.run, job,`,
+      `#     id=f"${p.idPrefix ?? 'job'}-{job.id}", task_queue="${p.taskQueue ?? 'work'}")`,
     );
-  if (isOn(a, 'x1')) L.push('', '# Run it on a Schedule: client.create_schedule(...) with ScheduleActionStartWorkflow');
-  if (isOn(a, 'x2')) L.push('', '# Start it later: client.start_workflow(..., start_delay=timedelta(minutes=30))');
+  if (isOn(a, 'x1')) L.push('', '# Run it on a Schedule: client.create_schedule(...)', '# with a ScheduleActionStartWorkflow action');
+  if (isOn(a, 'x2')) L.push('', '# Start it later: client.start_workflow(...,', '#     start_delay=timedelta(minutes=30))');
   if (isOn(a, 'x3')) L.push('', '# Offer it to other teams as a Nexus operation: docs.temporal.io/nexus');
   return L.join('\n');
 }

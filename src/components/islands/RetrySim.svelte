@@ -50,7 +50,7 @@
   <span class="rv">{rate}% of calls</span>
   <button type="button" class="btn pri" onclick={call}>Call it</button>
 </div>
-<div class="att" aria-live="polite">
+<div class="att">
   {#each steps as s, i (i)}
     {#if 'attempt' in s}
       <span class:s={s.ok} class:f={!s.ok}>Attempt {s.attempt} {s.ok ? '✓' : '✕'}</span>
@@ -59,7 +59,7 @@
     {/if}
   {/each}
 </div>
-<p class="sum">{summary}</p>
+<p class="sum" aria-live="polite">{summary}</p>
 
 <style>
   .rng { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 14px; }
@@ -68,8 +68,8 @@
   .rv { font-weight: 700; min-width: 7.5em; }
   .att { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 44px; }
   .att span { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 11px; border-radius: 999px; font-weight: 700; font-size: 13px; white-space: nowrap; }
-  .att .f { border: 2px solid var(--red); color: var(--red); }
-  .att .s { background: var(--green); color: #fff; }
+  .att .f { border: 2px solid var(--red); color: var(--red-text); }
+  .att .s { background: var(--green); color: var(--on-line); }
   .att .w { color: var(--mute); font-weight: 600; padding: 4px 2px; }
   .sum { margin: 12px 0 18px; font-size: 15px; min-height: 1.5em; }
 </style>

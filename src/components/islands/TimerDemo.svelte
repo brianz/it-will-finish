@@ -21,12 +21,14 @@
   let fired = $state(false);
   let waiting = $state(false);
   let log = $state<{ name: string; detail: string; key?: boolean }[]>([]);
+  let paused = $state(false);
   let raf = 0;
-  let t0 = 0;
+  let elapsed = 0; // unpaused milliseconds since the timer started
+  let last = 0;
 
   const dur = $derived(DURATIONS[d]);
   const code = $derived(
-    `await workflow.execute_activity(send_receipt, order, start_to_close_timeout=MIN)\n\n# One line. Nothing is running while it waits.\nawait workflow.sleep(timedelta(${dur.arg}))\n\nawait workflow.execute_activity(ask_for_review, order, start_to_close_timeout=MIN)`,
+    `MIN = timedelta(minutes=1)\n\n# ...inside run()\nawait workflow.execute_activity(\n    send_receipt, order, start_to_close_timeout=MIN)\n\n# One line. Nothing is running while it waits.\nawait workflow.sleep(timedelta(${dur.arg}))\n\nawait workflow.execute_activity(\n    ask_for_review, order, start_to_close_timeout=MIN)`,
   );
   const label = $derived.by(() => {
     const { n, unit } = dur;
@@ -44,7 +46,10 @@
 
   function frame() {
     const total = reducedMotion() ? 3000 : 9000;
-    progress = Math.min(1, (performance.now() - t0) / total);
+    const now = performance.now();
+    if (!paused) elapsed += now - last;
+    last = now;
+    progress = Math.min(1, elapsed / total);
     if (progress >= 1 && !fired) {
       fired = true;
       add('TimerFired', `after ${dur.label}`, true);
@@ -59,7 +64,9 @@
 
   function start() {
     cancelAnimationFrame(raf);
-    t0 = performance.now();
+    elapsed = 0;
+    last = performance.now();
+    paused = false;
     progress = 0;
     fired = false;
     waiting = false;
@@ -106,12 +113,16 @@
     <CodeView {code} label="Sam’s order, after delivery" />
   </div>
   <div class="panel" use:inview={start}>
-    <div class="durs" role="group" aria-label="Timer length">
+    <div class="durs pills" role="group" aria-label="Timer length">
       {#each DURATIONS as option, i (option.label)}
         <button type="button" aria-pressed={d === i ? 'true' : 'false'} onclick={() => pick(i)}>{option.label}</button>
       {/each}
     </div>
-    <div class="tbar"><i style:width={`${progress * 100}%`}></i><span>{label}</span></div>
+    <!-- The label is drawn twice: in ink over the empty track, and in near-black clipped to the amber fill,
+         so it reads wherever the fill has reached, in both themes. -->
+    <div class="tbar">
+      <i style:width={`${progress * 100}%`}></i><span>{label}</span><span class="on" aria-hidden="true" style:clip-path={`inset(0 ${100 - progress * 100}% 0 0)`}>{label}</span>
+    </div>
     <p class="tsv">Timer held by the Temporal Service. Compressed to a few seconds here.</p>
     <strong>Your workers</strong>
     <div class="fleet">
@@ -126,6 +137,7 @@
     <div class="ctl">
       <button type="button" class="btn" disabled={!workers || restarting} onclick={deploy}>Deploy new code</button>
       <button type="button" class="btn" onclick={scale}>{workers ? 'Scale to zero' : 'Scale back up'}</button>
+      <button type="button" class="btn" disabled={progress >= 1} onclick={() => (paused = !paused)}>{paused ? 'Resume' : 'Pause'}</button>
       <button type="button" class="btn" onclick={start}>Restart timer</button>
     </div>
     <ol class="tlog" aria-live="polite">
@@ -138,11 +150,10 @@
 
 <style>
   .durs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .durs button { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--rule); background: var(--bg); font-weight: 700; font-size: 14px; }
-  .durs button[aria-pressed='true'] { background: var(--amber); border-color: var(--amber); color: #121417; }
   .tbar { position: relative; height: 44px; border-radius: 12px; background: var(--bg); border: 2px solid var(--rule); overflow: hidden; margin: 12px 0 6px; }
   .tbar i { position: absolute; inset: 0 auto 0 0; background: var(--amber); }
-  .tbar span { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 14px; font-weight: 700; font-size: 15px; color: #121417; }
+  .tbar span { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 14px; font-weight: 700; font-size: 15px; color: var(--ink); }
+  .tbar span.on { color: var(--on-amber); }
   .tsv { font-size: 14px; color: var(--mute); margin: 0 0 16px; }
   .fleet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; min-height: 64px; }
   .wb { border: 2px solid var(--ink); border-radius: 12px; padding: 8px 10px; font-weight: 700; font-size: 14px; line-height: 1.25; transition: opacity 0.3s; }
@@ -152,5 +163,5 @@
   .tlog { list-style: none; margin: 12px 0 0; padding: 0; font: 13px/1.45 'JetBrains Mono', ui-monospace, monospace; display: grid; gap: 4px; }
   .tlog b { font-weight: 600; }
   .tlog span { color: var(--mute); font-family: Figtree, sans-serif; }
-  .tlog li.k b { color: light-dark(#9a6a00, var(--amber)); }
+  .tlog li.k b { color: var(--amber-text); }
 </style>
