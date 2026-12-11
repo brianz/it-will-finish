@@ -1,7 +1,8 @@
 <script lang="ts">
   // The core demo: the same four-step order runs as a plain background job and as a
-  // Temporal workflow. Crash the worker; the plain job reruns from the top (and charges
-  // twice), the workflow replays its Event History and carries on.
+  // Temporal workflow, over and over. Each run, the machine dies at a different step after the
+  // charge: the plain job reruns from the top (and charges twice), the workflow replays its Event
+  // History and carries on. It plays on its own; the reader can pause it or start over.
   import { onDestroy, tick } from 'svelte';
   import { inview } from '../../lib/inview';
   import { reducedMotion, wait } from '../../lib/motion';
@@ -36,9 +37,16 @@
   let eventId = 0;
   const crashFlag = { P: false, T: false };
   const busy = { P: false, T: false };
-  // Autoplay crashes each lane once, 45% into "Book a courier". Counted in unpaused time, so Pause holds it too.
-  const autoCrash = { P: false, T: false };
+  // Each run crashes both lanes once, 45% into one step after the charge, cycling through these steps.
+  // Counted in unpaused time, so Pause holds it too.
+  const CRASH_AT = [2, 1, 3];
+  const crashed = { P: false, T: false };
+  let crashAt = $state(2);
+  let run = $state(0);
   let stepMs = 1500;
+  // The loop only starts a new run while the demo is on screen.
+  let visible = true;
+  let root: HTMLElement | undefined = $state();
 
   const lane = (k: Lane) => (k === 'P' ? plain : temporal);
   const mark = (k: Lane, i: number, cls: string, tag = '') => {
@@ -46,7 +54,9 @@
   };
   const clear = (k: Lane) => STEPS.forEach((_, i) => mark(k, i, ''));
   const hold = (ms: number) => wait(ms, () => paused);
-  const workerLabel = (k: Lane) => `Worker ${WORKERS[worker[k] % 8]}${down[k] ? ' crashed' : ''}`;
+  // Only Temporal has workers. The plain job is just a process the queue starts again: run 1, run 2.
+  const runnerLabel = (k: Lane) =>
+    k === 'P' ? `Run ${worker.P + 1}${down.P ? ' crashed' : ''}` : `Worker ${WORKERS[worker.T % 8]}${down.T ? ' crashed' : ''}`;
 
   async function scrollHistory() {
     await tick();
@@ -78,8 +88,8 @@
         busy[k] = false;
         return 'stop';
       }
-      if (autoCrash[k] && i === 2 && left <= stepMs * 0.55) {
-        autoCrash[k] = false;
+      if (!crashed[k] && i === crashAt && left <= stepMs * 0.55) {
+        crashed[k] = true;
         crashFlag[k] = true;
       }
       if (crashFlag[k]) {
@@ -100,7 +110,7 @@
     clear('P');
     worker.P = 0;
     down.P = false;
-    say.P = 'Running on worker A.';
+    say.P = 'Run 1 started.';
     while (i < STEPS.length) {
       mark('P', i, 'active');
       const r = await work('P', g, i);
@@ -109,13 +119,14 @@
         crashed++;
         mark('P', i, 'crashed', 'crashed here');
         down.P = true;
-        say.P = `Worker ${WORKERS[worker.P % 8]} crashed during “${STEPS[i][0]}”. The queue retries the job from the top.`;
+        say.P = `Run ${worker.P + 1} crashed during “${STEPS[i][0]}”. The queue starts the whole job again from the top.`;
         await hold(1500);
         if (g !== gen) return;
         worker.P++;
         down.P = false;
         clear('P');
         if (charges) mark('P', 0, 'bad', 'charged once already');
+        say.P = `Run ${worker.P + 1} starts the whole job again, from the charge.`;
         i = 0;
         continue;
       }
@@ -183,28 +194,42 @@
       i++;
     }
     event('WorkflowExecutionCompleted', '"done"');
-    say.T = worker.T ? 'Done. Finished steps were never re-run, and Sam paid $1,200 once.' : 'Done. Now run it again and crash it.';
+    say.T = 'Done. Finished steps were never re-run, and Sam paid $1,200 once.';
   }
 
-  function start(auto: boolean) {
+  /** Run the order again and again, crashing at a different step each time, while the demo is on screen. */
+  async function loop(g: number) {
+    while (g === gen) {
+      crashAt = CRASH_AT[run % CRASH_AT.length];
+      crashed.P = crashed.T = false;
+      crashFlag.P = crashFlag.T = false;
+      note = `This run, the machine dies during “${STEPS[crashAt][0]}”.`;
+      await Promise.all([runPlain(g), runTemporal(g)]);
+      if (g !== gen) return;
+      // Time to read both outcomes, then the next run, once the demo is back on screen.
+      await hold(4500);
+      while (g === gen && !visible) await wait(300);
+      if (g !== gen) return;
+      run++;
+    }
+  }
+
+  function start() {
     const g = ++gen;
     stepMs = reducedMotion() ? 700 : 1500;
-    crashFlag.P = crashFlag.T = false;
-    autoCrash.P = autoCrash.T = auto;
+    run = 0;
     paused = false;
     running = true;
     started = true;
-    note = auto ? 'Autoplay: we’ll crash it during “Book a courier”.' : '';
-    Promise.all([runPlain(g), runTemporal(g)]).then(() => {
-      if (g === gen) running = false;
-    });
+    loop(g);
   }
 
-  function crash() {
-    if (!running) return;
-    if (busy.P) crashFlag.P = true;
-    if (busy.T) crashFlag.T = true;
-  }
+  $effect(() => {
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    io.observe(root);
+    return () => io.disconnect();
+  });
 
   onDestroy(() => {
     gen++;
@@ -213,7 +238,7 @@
 
 {#snippet laneView(title: string, k: Lane, stations: Station[])}
   <div class="lane">
-    <div class="lh"><h3>{title}</h3><span class="wk" class:down={down[k]}>{workerLabel(k)}</span></div>
+    <div class="lh"><h3>{title}</h3><span class="wk" class:down={down[k]}>{runnerLabel(k)}</span></div>
     <ol class="track">
       {#each STEPS as s, i (i)}
         <li class="st {stations[i].cls}"><span class="dot"></span><span class="nm">{s[0]}</span><span class="tag">{stations[i].tag}</span></li>
@@ -223,13 +248,16 @@
   </div>
 {/snippet}
 
-<div class="demo" use:inview={() => start(true)}>
+<div class="demo" use:inview={() => start()} bind:this={root}>
   <div>
     <div class="ctl">
-      <button type="button" class="btn pri" onclick={() => start(false)}>{started ? 'Run it again' : 'Run the order'}</button>
-      <button type="button" class="btn" disabled={!running} onclick={crash}>Crash the worker</button>
-      <button type="button" class="btn" disabled={!running} onclick={() => (paused = !paused)}>{paused ? 'Resume' : 'Pause'}</button>
-      <span class="small">{note}</span>
+      {#if started}
+        <button type="button" class="btn pri" onclick={() => (paused = !paused)} aria-pressed={paused ? 'true' : 'false'}>{paused ? 'Resume' : 'Pause'}</button>
+        <button type="button" class="btn" onclick={start}>Start over</button>
+      {:else}
+        <button type="button" class="btn pri" onclick={start}>Run the order</button>
+      {/if}
+      <span class="small" aria-live="polite">{note}</span>
     </div>
     {@render laneView('Plain background job', 'P', plain)}
     {@render laneView('Temporal workflow', 'T', temporal)}
@@ -238,7 +266,7 @@
     <h3>Event History</h3>
     <p>Kept by the Temporal Service, not the worker. Simplified: workflow-task events hidden.</p>
     <ol class="hl" bind:this={historyEl}>
-      {#if history.length === 0}<li class="empty">Run the order to see events appear.</li>{/if}
+      {#if history.length === 0}<li class="empty">Events appear here as the order runs.</li>{/if}
       {#each history as item, i (i)}
         {#if item.note}
           <li class="hnote">{item.name}</li>

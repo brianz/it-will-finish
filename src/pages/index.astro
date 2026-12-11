@@ -60,7 +60,7 @@ const fitUrl = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}fit/`;
   <Section id="durable" title="Durable execution, in one crash">
     <p class="lede">
       Sam orders a $1,200 bike, and four things have to happen. Below, the same job runs two ways: as a plain background job, and as a Temporal
-      workflow. Crash the worker whenever you like.
+      workflow. Each run, the machine running it dies partway through, at a different step each time.
     </p>
     <p class="small">Sam and the order are made up. Times are sped up.</p>
     <CrashDemo client:visible />

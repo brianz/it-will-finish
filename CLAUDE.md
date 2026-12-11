@@ -53,7 +53,7 @@ Deploys: `.github/workflows/deploy.yml` publishes `main` to GitHub Pages after `
 - `Rail.astro` runs the train on the left rail: it measures sections on load and resize and paints on scroll, using `railState()` in `src/lib/rail.ts`. It sets `html.rail-on`; without it the rail is drawn in full.
 - Static parts are Astro components. Interactive parts are Svelte islands in `src/components/islands/`.
   - `HeroStory` and `FitFlow` (on `/fit/`) use `client:load`, `FitTeaser` uses `client:idle`. The rest use `client:visible`.
-  - Demos autoplay once when their top reaches the upper 60% of the viewport, via the `inview` action in `src/lib/inview.ts`.
+  - Demos autoplay once when their top reaches the upper 60% of the viewport, via the `inview` action in `src/lib/inview.ts`. The crash demo (`CrashDemo`) then keeps looping on its own while it's on screen, crashing at a different step after the charge each run (`CRASH_AT`), with Pause and Start over. The plain job's runner is labelled by run ("Run 1", "Run 2"); only the Temporal lane has workers.
 - **Logic stays out of components.** Anything that decides something lives in `src/lib/` as pure, tested TypeScript: `fit.ts` (outcome, route, reasons, chips, path rows), `sketch.ts` (generated Python), `highlight.ts`. Components only render and handle clicks.
 - Content data lives in `src/data/` (`snippets.ts`, `route.ts`).
 - Copy buttons: every code block uses the markup `.cw > .chd > button[data-copy]` plus `pre.code > code`. One delegated listener in `Base.astro` handles all of them, including ones that islands render. Use `CodeBlock.astro` in Astro and `CodeView.svelte` inside islands.

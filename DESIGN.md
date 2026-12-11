@@ -281,7 +281,7 @@ Sturdy signage: bold 2px outlines, solid fills, high contrast. Each control is r
 ### Buttons
 - **Shape:** Fully rounded pill (`pill`), 2px border, at least 44px tall.
 - **Primary:** Temporal UV fill and border, text on line (`--on-line`), weight 700, 15px, padding 9px 18px. Used for the main action of a block ("Check if your job fits", "Run the order").
-- **Outline:** Ground fill, Core Ink 2px border and text. Used for every secondary action ("Take the tour", "Crash the worker", "Restart timer").
+- **Outline:** Ground fill, Core Ink 2px border and text. Used for every secondary action ("Take the tour", "Start over", "Restart timer").
 - **Disabled:** 35% opacity, default cursor.
 - **Focus:** A 3px Temporal UV outline with a 2px offset. This is global and applies to every focusable element.
 - **Copy:** A smaller pill (36px tall, 13px, 2px Rule border) at the top right of every code block. It reads "Copied" for 1.5 seconds.

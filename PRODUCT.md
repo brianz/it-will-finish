@@ -33,7 +33,7 @@ Signing up, booking a call or writing code right away are not the measures of su
 
 People know *workflows*; few know *durable execution*. Temporal is both. If nobody needs the answer right this second and the work has to get done, it's a Temporal job. Temporal's guarantee is that the work finishes.
 
-The page stands out because it is honest about fit. It tells readers when they don't need Temporal, and it shows durable execution by letting them crash a worker, rather than describing it.
+The page stands out because it is honest about fit. It tells readers when they don't need Temporal, and it shows durable execution by crashing a worker in front of them, at a different step each run, rather than describing it.
 
 ## Operating Context
 
