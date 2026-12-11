@@ -52,7 +52,27 @@
   const off = (f: number) => (1 - f).toFixed(4);
   const tx = $derived(L.t0 + (L.t1 - L.t0) * st.train);
 
-  const steps = ['Workflows', 'Durable execution', 'Temporal'];
+  const beats = [
+    {
+      title: 'Workflows',
+      mark: 'ol',
+      text: 'Everyone already draws these: do this, then that, wait for approval, try again if it fails. Teams usually build them out of queues, cron jobs, status columns and retry loops.',
+    },
+    {
+      title: 'Durable execution',
+      mark: 'de',
+      text: 'The part most people haven’t heard of. Your code’s progress is recorded step by step, so if the process dies, another one picks up exactly where it stopped. Nothing repeats, nothing is skipped.',
+    },
+    {
+      title: 'Temporal is both',
+      mark: 'both',
+      text: 'Write the workflow as ordinary code. Temporal makes every line of it durable, so the job runs to the end, whether that takes two seconds or two months.',
+    },
+  ] as const;
+
+  // How far along the step track the fill has run: the first half while Workflows draws, the second while
+  // Durable execution draws, so it reaches each station as that step begins.
+  const tf = $derived((st.wf + st.de) / 2);
 
   function measure() {
     if (!header || !stage) return;
@@ -168,34 +188,27 @@
       {/if}
     </div>
 
-    <div class="hin three">
-      <div class="beat" class:on={st.active === 0}>
-        <h2><i class="ol"></i>Workflows</h2>
-        <p>Everyone already draws these: do this, then that, wait for approval, try again if it fails. Teams usually build them out of queues, cron jobs, status columns and retry loops.</p>
-      </div>
-      <div class="beat" class:on={st.active === 1}>
-        <h2><i class="de"></i>Durable execution</h2>
-        <p>The part most people haven’t heard of. Your code’s progress is recorded step by step, so if the process dies, another one picks up exactly where it stopped. Nothing repeats, nothing is skipped.</p>
-      </div>
-      <div class="beat" class:on={st.active === 2}>
-        <h2><i class="both"></i>Temporal is both</h2>
-        <p>Write the workflow as ordinary code. Temporal makes every line of it durable, so the job runs to the end, whether that takes two seconds or two months.</p>
-      </div>
-    </div>
-
-    {#if story}
-      <div class="hin">
-        <ol class="steps" aria-label="Story steps">
-          {#each steps as s, i}
-            <li>
-              <button class:reached={st.active >= i} class:hint={i === 0 && st.wf === 0} aria-current={st.active === i ? 'step' : undefined} aria-label={`Step ${i + 1}: ${s}`} onclick={() => goTo(i as 0 | 1 | 2)}>
-                <i></i><span>{s}</span>
+    <!-- The three steps. Pinned, the headings become stations on a track that fills as you scroll, and only the
+         current step's paragraph shows (the others stay in the page for screen readers). Unpinned, all three
+         sit side by side. -->
+    <div class="hin three" style={`--tf:${tf.toFixed(4)}`}>
+      {#each beats as b, i}
+        <div class="beat" class:on={st.active === i} class:reached={st.active >= i}>
+          <h2>
+            {#if story}
+              <button class:hint={i === 0 && st.wf === 0} aria-current={st.active === i ? 'step' : undefined} onclick={() => goTo(i as 0 | 1 | 2)}>
+                <i class:ol={b.mark === 'ol'} class:de={b.mark === 'de'} class:both={b.mark === 'both'}></i><span>{b.title}</span>
               </button>
-            </li>
-          {/each}
-        </ol>
-      </div>
-    {/if}
+            {:else}
+              <i class:ol={b.mark === 'ol'} class:de={b.mark === 'de'} class:both={b.mark === 'both'}></i>{b.title}
+            {/if}
+          </h2>
+          <p>{b.text}</p>
+        </div>
+      {/each}
+      <!-- On a phone the track shows dots only, so the current step's name is repeated here, large. -->
+      {#if story}<div class="now" aria-hidden="true">{beats[st.active].title}</div>{/if}
+    </div>
   </div>
 </header>
 
@@ -260,30 +273,46 @@
   /* The pinned story. The header is taller than the screen by --pin; the stage sticks under the nav meanwhile. */
   :global(html.story) .hero { --pin: 150svh; height: calc(100svh - var(--nav-h, 57px) + var(--pin)); }
   :global(html.story) .stage { position: sticky; top: var(--nav-h, 57px); height: calc(100svh - var(--nav-h, 57px)); display: flex; flex-direction: column; padding: clamp(20px, 4vh, 56px) 0 clamp(12px, 2.5vh, 28px); }
-  :global(html.story) .hfig { flex: 1 1 auto; height: auto; min-height: 200px; max-height: 340px; }
-  /* Inactive steps stay readable (Muted Ink passes 4.5:1 on Space Black), so the row never hides text. */
-  :global(html.story) .beat:not(.on) :is(h2, p) { color: var(--mute); }
+  :global(html.story) .hfig { flex: 1 1 auto; height: auto; min-height: 200px; max-height: 380px; }
+  /* The step track. The headings are stations; the line between them fills in UV as the story moves.
+     --dc is the stations' centre line, --gp the column gap. */
+  :global(html.story) .three { --gp: clamp(16px, 3vw, 40px); --dc: 23px; position: relative; gap: 0 var(--gp); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: 'h0 h1 h2' 'text text text'; }
+  :global(html.story) .three::before, :global(html.story) .three::after { content: ''; position: absolute; top: var(--dc); left: calc(var(--g) + 10px); height: 6px; margin-top: -3px; border-radius: 3px; width: calc(2 * (100% - 2 * var(--g) - 2 * var(--gp)) / 3 + 2 * var(--gp)); }
+  :global(html.story) .three::before { background: var(--rule); }
+  :global(html.story) .three::after { background: var(--uv); transform: scaleX(var(--tf, 0)); transform-origin: left; }
+  :global(html.story) .beat { display: contents; }
+  :global(html.story) .beat:nth-child(1) h2 { grid-area: h0; }
+  :global(html.story) .beat:nth-child(2) h2 { grid-area: h1; }
+  :global(html.story) .beat:nth-child(3) h2 { grid-area: h2; }
+  :global(html.story) .three h2 { position: relative; z-index: 1; margin: 0; font-size: 24px; }
+  .three h2 button { display: flex; align-items: flex-start; gap: 14px; min-height: 44px; padding: 10px 0; border: 0; background: none; font: inherit; line-height: 26px; letter-spacing: inherit; text-align: left; color: var(--mute); transition: color 0.3s; }
+  .three h2 button span { background: var(--bg); padding-right: 10px; }
+  .beat.on h2 button { color: var(--ink); }
+  .three h2 button:hover { color: var(--ink); }
+  :global(html.story) .three h2 i { width: 20px; height: 20px; margin-top: 3px; border: 4px solid var(--mute); border-style: solid; background: var(--bg); transition: background-color 0.2s, border-color 0.2s; }
+  :global(html.story) .beat.reached h2 i { border-color: var(--uv); background: var(--uv); }
+  :global(html.story) .beat.on h2 i { outline: 3px solid var(--uv); outline-offset: 3px; }
+  /* Before the first scroll, the first station pulses three times: the story starts when you scroll. */
+  .three h2 button.hint i { animation: pulse 1s ease-in-out 3; }
+  /* One paragraph at a time, at lede size, crossfading in a shared cell. */
+  :global(html.story) .three p { grid-area: text; margin-top: clamp(8px, 1.8vh, 18px); max-width: 52ch; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.5; opacity: 0; transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+  :global(html.story) .beat.on p { opacity: 1; }
   @media (max-width: 980px) {
     :global(html.story) .hero { --pin: 110svh; }
-    /* On a phone the three steps share one spot and crossfade; all three stay in the page for screen readers. */
-    :global(html.story) .three { grid-template-areas: 'beat'; }
-    :global(html.story) .beat { grid-area: beat; opacity: 0; transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
-    :global(html.story) .beat.on { opacity: 1; }
   }
-
-  .steps { list-style: none; margin: clamp(8px, 2vh, 20px) 0 0; padding: 0; display: flex; position: relative; }
-  .steps::before { content: ''; position: absolute; left: 18px; right: 18px; top: 50%; height: 4px; margin-top: -2px; background: var(--rule); }
-  .steps li { flex: 1; display: flex; }
-  .steps li:last-child { flex: none; }
-  .steps button { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px 0 7px; border: 0; background: none; color: var(--mute); font-weight: 600; font-size: 14px; }
-  .steps button span { background: var(--bg); padding-right: 4px; white-space: nowrap; }
-  .steps i { width: 16px; height: 16px; border-radius: 50%; border: 4px solid var(--uv); background: var(--bg); flex: none; transition: background-color 0.2s; }
-  .steps .reached { color: var(--ink); }
-  .steps .reached i { background: var(--uv); }
-  /* Before the first scroll, the first station pulses three times: the story starts when you scroll. */
-  .steps .hint i { animation: pulse 1s ease-in-out 3; }
+  .now { display: none; }
+  /* Up to 900px three headings don't fit on one line: the track keeps its stations (44px targets, names
+     kept for screen readers), and the current step's name sits under it at heading size. */
+  @media (max-width: 900px) {
+    :global(html.story) .three { --dc: 22px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: 'h0 h1 h2' 'now now now' 'text text text'; }
+    :global(html.story) .three::before, :global(html.story) .three::after { left: calc(var(--g) + 8px); width: calc(100% - 2 * var(--g) - 44px); }
+    .three h2 button { min-width: 44px; padding: 14px 0; }
+    .three h2 button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :global(html.story) .three h2 i { width: 16px; height: 16px; margin-top: 0; }
+    :global(html.story) .now { display: block; grid-area: now; margin: 4px 0 0; font-size: 22px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; opacity: 1; }
+    :global(html.story) .three p { margin-top: 8px; }
+  }
   @media (max-width: 600px) {
-    .steps button span { display: none; }
-    .steps button[aria-current='step'] span { display: inline; }
+    :global(html.story) .three p { font-size: 17px; }
   }
 </style>
