@@ -17,7 +17,7 @@ Core thesis, which shapes the copy: people know *workflows*, few know *durable e
 
 This project was ported from a working single-file prototype (`reference/prototype.html`) in an environment that **could not install npm packages**. So:
 
-- The pure TypeScript in `src/lib/` and `src/data/` **has been run and tested** (41 passing `node:test` tests, strict `tsc`).
+- The pure TypeScript in `src/lib/` and `src/data/` **has been run and tested** (51 passing `node:test` tests, strict `tsc`).
 - The `<script lang="ts">` block of every Svelte component type-checks in strict mode, against stand-in declarations for the runes.
 - Svelte templates, `.astro` files and the Astro build have **never been compiled**. Expect a few compile or type errors.
 
@@ -52,14 +52,17 @@ Deploys: `.github/workflows/deploy.yml` publishes `main` to GitHub Pages after `
 - The hero (`Hero.astro` → `HeroStory` island) is the page's one scroll-driven moment. An inline script in `Hero.astro` sets `html.story` before first paint when the screen is at least 700px tall and reduced motion is off; then the hero pins and scrolling draws its map (`storyState()` in `src/lib/story.ts`). Otherwise it shows the finished picture. Deciding before paint keeps anchor jumps (`#saga`) accurate.
 - `Rail.astro` runs the train on the left rail: it measures sections on load and resize and paints on scroll, using `railState()` in `src/lib/rail.ts`. It sets `html.rail-on`; without it the rail is drawn in full.
 - Static parts are Astro components. Interactive parts are Svelte islands in `src/components/islands/`.
-  - `FitCheck` uses `client:load` (it's near the top). `HeroStory` uses `client:load`. The rest use `client:visible`.
+  - `HeroStory` and `FitFlow` (on `/fit/`) use `client:load`, `FitTeaser` uses `client:idle`. The rest use `client:visible`.
   - Demos autoplay once when their top reaches the upper 60% of the viewport, via the `inview` action in `src/lib/inview.ts`.
 - **Logic stays out of components.** Anything that decides something lives in `src/lib/` as pure, tested TypeScript: `fit.ts` (outcome, route, reasons, chips, path rows), `sketch.ts` (generated Python), `highlight.ts`. Components only render and handle clicks.
 - Content data lives in `src/data/` (`snippets.ts`, `route.ts`).
 - Copy buttons: every code block uses the markup `.cw > .chd > button[data-copy]` plus `pre.code > code`. One delegated listener in `Base.astro` handles all of them, including ones that islands render. Use `CodeBlock.astro` in Astro and `CodeView.svelte` inside islands.
-- Fit-check answers persist in `localStorage` under `iwf-fit3` (`STORE_KEY` in `fit.ts`), as `{ A, cur, stash }`: the answers on screen, the example they came from, and the reader's own answers set aside while an example or shared link is showing. `restoreSaved()` migrates `iwf-fit2`. If you change the answer shape, bump the key and extend `restoreSaved()`.
-- To keep the column short, the fit check folds the last two Workflow hallmarks, the add-ons and the anti-patterns behind `<details>`. `unfold()` opens exactly the groups with something ticked whenever the answers are replaced as a whole (an example, a shared link, a restore, Start over); it never reopens a group the reader closed.
-- The fit check starts empty. Loading an example, a shared link (`#fit=<encoded answers>`, see `encodeAnswers`) or Start over never discards the reader's own answers; they go to `stash`, and "Back to your earlier answers" swaps them back.
+- **The fit check is its own page, `/fit/`** (`src/pages/fit.astro` → `FitFlow` island). It's a questionnaire: one short question per screen with Yes and No (and the Y/N keys), an optional "Show me an example" (`QUESTIONS[id].examples`, drawn by `FitExample` as a tiny line of stations), and the three destinations across the top, narrowing as the reader answers (`destinations()`), with the answer trail under them. The tree is four questions: background (no: keep it in the request), finish (no: not Temporal), middle (yes: Workflow), run it all again (yes: Standalone Activity; no: Workflow). Don't add teaching to the question screens: the result does that, with the route map (`FitRoute`, each question a link back to it), the big ideas and the folded extras. The verdict is one sentence (`verdict().short`) and three or four big ideas (`benefits()`, fixed per outcome, each linking to a tour chapter). The code sketch, sharing and the hallmark/add-on/anti-pattern checklists (`FitSharpen`, under "Go deeper") are folded below. Keep the page's copy short: the detail lives in the tour. Step logic is in `fit.ts`: `currentStep`, `previousStep`, `isValidStep`, `answerStep` (clears later answers), `answersBefore`, `stepsOnPath`, `isDecided`.
+- Each step is a `history.pushState` entry (`{ fitStep, n }`), so the browser's Back walks the flow and a reload keeps the step.
+- Share links are `/fit/#a=<encodeAnswers>`; example links are `/fit/#ex=<preset>`. Both also work as a hash change on the page. Old `#fit=<answers>` links on the home page redirect to `/fit/#a=`.
+- Fit-check answers persist in `localStorage` under `iwf-fit3` (`STORE_KEY` in `fit.ts`), as `{ A, cur, stash }`: the answers on screen, the example they came from, and the reader's own answers set aside while an example or shared link is showing. `restoreSaved()` migrates `iwf-fit2`. If you change the answer shape, bump the key and extend `restoreSaved()`. Examples, shared links and Start over never discard the reader's own answers; they go to `stash`, and "Back to your earlier answers" swaps them back.
+- The home page's `#fit` chapter is a teaser: a Start button, the tree as a static `FitRoute`, example links, and `FitTeaser` (the reader's last verdict, `client:idle`: an island that renders nothing on the server never becomes "visible"). Link to `/fit/` through `import.meta.env.BASE_URL`.
+- Islands can render taller than their server HTML. A script at the end of `index.astro` holds an anchor target (`#saga`) in place while they load, until the reader scrolls.
 
 ## Conventions
 
@@ -108,11 +111,11 @@ Readers copy these snippets, so they must be correct for the **Temporal Python S
 
 ## Changing the fit check
 
-1. Edit the data or logic in `src/lib/fit.ts` (and `sketch.ts` if the generated code should change).
+1. Edit the data or logic in `src/lib/fit.ts` (and `sketch.ts` if the generated code should change). The UI is `FitFlow.svelte` (steps and verdict), `FitRoute.svelte` (the tree) and `FitSharpen.svelte` (checklists).
 2. Update `fit.test.ts`. It pins the outcome of every example preset (order, agent, recon → Workflow; email, quote → Standalone Activity; clicks, auto → not Temporal).
 3. Run `npm test` and `npm run check`.
 
-The decision tree is: must it finish (no → not Temporal) → has a middle (yes → Workflow) → safe to retry from scratch (yes → Standalone Activity, no → Workflow in steps). On the Standalone Activity branch, ticking any "really a Workflow" check flips the outcome to "A Workflow after all". On the Workflow branch, two anti-patterns question the verdict without changing the outcome: a3 (the caller waits and already handles failure) gives "Check the fit first", and a1 (really one activity) gives "Maybe a Standalone Activity". The other anti-patterns are warnings only.
+The decision tree is: can it happen in the background (no → not Temporal, keep it in the request) → must it finish (no → not Temporal) → has a middle (yes → Workflow) → safe to run it all again (yes → Standalone Activity, no → Workflow, because it has a middle after all). Share links encode four answers; three-letter links from before the background question still decode, as background yes. On the Standalone Activity branch, ticking any "really a Workflow" check flips the outcome to "A Workflow after all". On the Workflow branch, two anti-patterns question the verdict without changing the outcome: a3 (the caller waits and already handles failure) gives "Check the fit first", and a1 (really one activity) gives "Maybe a Standalone Activity". The other anti-patterns are warnings only.
 
 ## Backlog ideas
 

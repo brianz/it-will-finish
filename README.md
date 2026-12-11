@@ -39,7 +39,10 @@ src/
     CodeBlock.astro          Highlighted, labelled code block with Copy (static)
     islands/                 Svelte 5 components, hydrated in the browser
       HeroMap.svelte         The two-lines-merge transit map
-      FitCheck.svelte        Decision tree, hallmarks, verdict, generated sketch
+      FitFlow.svelte         The fit check (/fit/): one question per step, verdict, sketch
+      FitRoute.svelte        The decision tree drawn as a workflow
+      FitSharpen.svelte      Optional hallmark, add-on and anti-pattern checklists
+      FitTeaser.svelte       The reader's last fit-check result, on the home page
       CrashDemo.svelte       Plain job vs Temporal workflow, crash and replay, Event History
       SortGame.svelte        "Workflow code or activity?"
       RetrySim.svelte        A flaky API under the default retry policy

@@ -7,6 +7,9 @@
   import { onMount } from 'svelte';
   import { storyState, stepAt, FINISHED, type StoryState } from '../../lib/story';
 
+  // The fit check has its own page, under the site's base path.
+  const fitUrl = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}fit/`;
+
   let w = $state(0);
   let h = $state(0);
   let st: StoryState = $state(FINISHED);
@@ -125,7 +128,7 @@
         <p class="lede">
           Temporal runs durable workflows. If nobody needs the answer right this second, and the work has to get done, it’s a Temporal job.
         </p>
-        <div class="cta"><a class="btn pri" href="#fit">Check if your job fits</a><a class="btn" href="#durable">Take the tour</a></div>
+        <div class="cta"><a class="btn pri" href={fitUrl}>Check if your job fits</a><a class="btn" href="#durable">Take the tour</a></div>
       </div>
     </div>
 

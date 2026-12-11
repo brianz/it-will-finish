@@ -35,7 +35,7 @@ test('no sketch for not-Temporal or unanswered', () => {
 });
 
 test('split route implies the costly-progress hallmark but adds no handlers', () => {
-  const s = sketch({ finish: 'yes', middle: 'no', retry: 'no', on: [] }, null);
+  const s = sketch({ background: 'yes', finish: 'yes', middle: 'no', retry: 'no', on: [] }, null);
   assert.ok(s.includes('class MyWorkflow:'));
   assert.ok(!s.includes('@workflow.signal'));
 });

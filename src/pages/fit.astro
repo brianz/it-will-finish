@@ -1,0 +1,46 @@
+---
+// The fit check, on its own page: a pared-down step-by-step flow. Links back into the tour go through the site's
+// base path, so they work under /<repo>/ on GitHub Pages.
+import Base from '../layouts/Base.astro';
+import FitFlow from '../components/islands/FitFlow.svelte';
+
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const description =
+  'Is your job Temporal-shaped? Four yes-or-no questions, at most, sort it into a Workflow, a Standalone Activity, or “you probably don’t need Temporal”, then show why and a first Python sketch.';
+---
+
+<Base title="Is it Temporal-shaped? · It Will Finish" description={description}>
+  <a class="skip" href="#main">Skip to the fit check</a>
+  <header class="bar">
+    <span class="name"><a class="brand" href={home}>It will finish</a><span class="sep" aria-hidden="true">/</span><span>Is it Temporal-shaped?</span></span>
+    <a class="tour" href={home}>Back to the tour</a>
+  </header>
+
+  <main id="main" class="page">
+    <FitFlow client:load home={home} />
+  </main>
+
+  <footer class="foot">
+    <p>
+      It will finish: an interactive guide to when Temporal fits and how its primitives work. The fit check follows Temporal’s Workload Fit
+      guide. <a href={home}>Take the tour</a> to see each building block in action.
+    </p>
+  </footer>
+</Base>
+
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px var(--g); background: var(--space); color: var(--offwhite); }
+  .bar a { display: flex; align-items: center; min-height: 44px; color: inherit; font-weight: 700; text-decoration: none; }
+  .name { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; min-width: 0; }
+  .name > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sep { opacity: 0.5; }
+  @media (max-width: 600px) {
+    .name > span:last-child, .sep { display: none; }
+  }
+  .brand { font-weight: 800; font-size: 17px; white-space: nowrap; }
+  .tour { font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+  .tour:hover { text-decoration-thickness: 2px; }
+  .page { padding: clamp(28px, 5vh, 56px) var(--g) clamp(48px, 8vh, 96px); min-height: calc(100svh - 56px); }
+  .foot { padding: 28px var(--g) 40px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--mute); }
+  .foot p { margin: 0; max-width: 80ch; }
+</style>

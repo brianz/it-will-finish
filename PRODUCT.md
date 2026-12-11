@@ -11,7 +11,7 @@ web
 Engineers evaluating or adopting Temporal, plus the technical buyers they report to. They arrive two ways, in roughly equal numbers:
 
 - **Cold:** from search, social or temporal.io, with little or no knowledge of Temporal. The page has to explain it from zero and earn their attention.
-- **Sent:** a Temporal solutions architect or account executive links them to the page, or to one section of it (`#fit`, `#saga`, …), during an evaluation, POC or workshop. They usually have a real job in mind.
+- **Sent:** a Temporal solutions architect or account executive links them to the page, or to one section of it (`#saga`, `#humans`, …), or straight to the fit check (`/fit/`, or a shared result `/fit/#a=…`), during an evaluation, POC or workshop. They usually have a real job in mind.
 
 The job: decide whether a piece of work they own is a good fit for Temporal, and understand how its primitives behave well enough to explain them to someone else.
 
@@ -19,7 +19,7 @@ The job: decide whether a piece of work they own is a good fit for Temporal, and
 
 "It Will Finish" is a single public page with two parts:
 
-1. **Fit check:** a short decision tree that sorts a job into a Workflow, a Standalone Activity, or "you probably don't need Temporal". It then shows the matching hallmarks, anti-patterns, building blocks and a first Python sketch. It follows the Workload Fit guide's sniff test.
+1. **Fit check** (its own page, `/fit/`, one question at a time): a short decision tree that sorts a job into a Workflow, a Standalone Activity, or "you probably don't need Temporal". It then shows the matching hallmarks, anti-patterns, building blocks and a first Python sketch. It follows the Workload Fit guide's sniff test.
 2. **Concept tour:** live, in-browser demos of durable execution (a crash and replay), activities and retries, Standalone Activities, timers, signals, human in the loop, updates and queries, compensation, Schedules and Nexus.
 
 The page succeeds when a reader:

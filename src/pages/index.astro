@@ -5,7 +5,8 @@ import Hero from '../components/Hero.astro';
 import Rail from '../components/Rail.astro';
 import Section from '../components/Section.astro';
 import CodeBlock from '../components/CodeBlock.astro';
-import FitCheck from '../components/islands/FitCheck.svelte';
+import FitRoute from '../components/islands/FitRoute.svelte';
+import FitTeaser from '../components/islands/FitTeaser.svelte';
 import CrashDemo from '../components/islands/CrashDemo.svelte';
 import SortGame from '../components/islands/SortGame.svelte';
 import RetrySim from '../components/islands/RetrySim.svelte';
@@ -16,13 +17,20 @@ import UpdatesPlayground from '../components/islands/UpdatesPlayground.svelte';
 import SagaDemo from '../components/islands/SagaDemo.svelte';
 import * as S from '../data/snippets';
 import { annotatedWorkflow, cheatSheet } from '../data/route';
+import { PRESETS, PRESET_KEYS, pathRows } from '../lib/fit';
 
 const description =
   'An interactive guide to Temporal. A decision-tree fit check sorts a job into a Workflow, a Standalone Activity or neither, then live demos show a worker crash and replay, retries, durable timers, signals, approvals, updates, compensation, Schedules and Nexus.';
 const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
+// The fit check lives on its own page, under the site's base path.
+const fitUrl = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}fit/`;
 ---
 
 <Base title="It Will Finish" description={description}>
+  <!-- Fit-check links shared before the fit check had its own page (#fit=<answers>) open it there. -->
+  <script is:inline define:vars={{ fitUrl }}>
+    if (location.hash.startsWith('#fit=')) location.replace(fitUrl + '#a=' + location.hash.slice(5));
+  </script>
   <a class="skip" href="#main">Skip to content</a>
   <Nav />
   <Hero />
@@ -30,11 +38,23 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
   <main id="main">
 
   <Section id="fit" title="Is it Temporal-shaped?">
-    <p class="lede">
-      Three questions sort a job into a Workflow, a Standalone Activity, or “you probably don’t need Temporal”. Then the hallmarks confirm it,
-      and the anti-patterns keep you out of trouble. Answer for one job you have in mind.
-    </p>
-    <FitCheck client:load />
+    <div class="two fitt">
+      <div>
+        <p class="lede">
+          A few yes-or-no questions sort a job into a Workflow, a Standalone Activity, or “you probably don’t need Temporal”. You get a
+          verdict, the reasons, the building blocks you’d use and a first Python sketch.
+        </p>
+        <a class="btn pri big" href={fitUrl}>Start the fit check</a>
+        <FitTeaser client:idle href={fitUrl} />
+        <p class="small exs">
+          Or see an example:{' '}
+          {PRESET_KEYS.map((k, i) => <Fragment><a href={`${fitUrl}#ex=${k}`}>{PRESETS[k].short}</a>{i < PRESET_KEYS.length - 1 ? ', ' : '.'}</Fragment>)}
+        </p>
+      </div>
+      <div class="panel fitmap">
+        <FitRoute rows={pathRows({ on: [] }, 'start', 'verdict')} compact label="The fit check's decision tree" />
+      </div>
+    </div>
   </Section>
 
   <Section id="durable" title="Durable execution, in one crash">
@@ -324,6 +344,27 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
   </main>
   <Rail />
 
+  <script>
+    // Islands render after the browser has jumped to an anchor like #saga, and some come out taller than their
+    // server HTML (a demo's controls, the fit check's "last result" line), pushing the target down. Until the
+    // reader scrolls for themselves, keep the target where the jump put it. Also after in-page anchor clicks.
+    function hold() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const target = id && !id.includes('=') ? document.getElementById(id) : null;
+      if (!target) return;
+      let off = false;
+      const stop = () => (off = true);
+      for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, stop, { passive: true, once: true });
+      const ro = new ResizeObserver(() => {
+        if (!off) target.scrollIntoView({ behavior: 'instant' });
+      });
+      ro.observe(document.getElementById('main')!);
+      setTimeout(() => ro.disconnect(), 4000);
+    }
+    hold();
+    addEventListener('hashchange', hold);
+  </script>
+
   <footer class="foot">
     <p>
       It will finish: an interactive guide to when Temporal fits and how its primitives work. Sam’s order and every number in the demos are made
@@ -333,6 +374,11 @@ const cheatHeads = ['You need to', 'Use', 'Worth knowing'];
 </Base>
 
 <style>
+  .fitt { align-items: center; }
+  .big { min-height: 56px; padding: 12px 28px; font-size: 18px; margin-top: 4px; }
+  .exs { margin: 16px 0 0; max-width: 60ch; }
+  .exs a { font-weight: 600; text-underline-offset: 3px; }
+  .fitmap { max-width: 460px; }
   .two.explain { margin-top: 36px; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); }
   .explain h3 { font-size: 22px; margin-bottom: 12px; }
   .gap { margin-top: 28px; }
